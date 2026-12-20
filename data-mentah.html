@@ -347,13 +347,22 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="card">
-                                <div class="card-header">
-                                    <h4 class="card-title mb-1">Matriks Ternormalisasi</h4>
-                                    <p class="text-muted mb-0 small">
-                                        Benefit: nilai skor / jumlah kolom. Cost: (1 / nilai) / jumlah kolom.
-                                    </p>
+                                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <h4 class="card-title mb-1">Matriks Ternormalisasi</h4>
+                                        <p class="text-muted mb-0 small">
+                                            Benefit: nilai skor / jumlah kolom. Cost: (1 / nilai) / jumlah kolom.
+                                        </p>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btn-toggle-normalized"
+                                        data-bs-toggle="collapse" data-bs-target="#normalized-matrix-collapse"
+                                        aria-expanded="true" aria-controls="normalized-matrix-collapse">
+                                        <i class="bi bi-chevron-up"></i>
+                                        <span>Sembunyikan</span>
+                                    </button>
                                 </div>
-                                <div class="card-body">
+                                <div class="collapse show" id="normalized-matrix-collapse">
+                                    <div class="card-body">
                                     <div class="table-responsive">
                                         <table class="table table-bordered align-middle mb-0" id="normalized-matrix-table">
                                             <thead class="table-light">
@@ -373,9 +382,58 @@
                                         </table>
                                     </div>
 
-                                    <div id="normalized-matrix-empty" class="text-center text-muted py-4 d-none">
-                                        <i class="</tr>bi bi-calculator fs-1 d-block mb-2"></i>
-                                        Belum ada data mentah untuk dihitung matriks ternormalisasi.
+                                        <div id="normalized-matrix-empty" class="text-center text-muted py-4 d-none">
+                                            <i class="bi bi-calculator fs-1 d-block mb-2"></i>
+                                            Belum ada data mentah untuk dihitung matriks ternormalisasi.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <h4 class="card-title mb-1</div>">Matriks Normalisasi</h4>
+                                        <p class="text-muted mb-0 small">
+                                            Matriks ternormalisasi dikalikan bobot masing-masing kriteria.
+                                        </p>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btn-toggle-weighted"
+                                        data-bs-toggle="collapse" data-bs-target="#weighted-matrix-collapse"
+                                        aria-expanded="true" aria-controls="weighted-matrix-collapse">
+                                        <i class="bi bi-chevron-up"></i>
+                                        <span>Sembunyikan</span>
+                                    </button>
+                                </div>
+                                <div class="collapse show" id="weighted-matrix-collapse">
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered align-middle mb-0" id="weighted-matrix-table">
+                                                <thead class="table-light">
+                                                    <tr>
+</tr>                                                        <th style="min-width: 80px;">Kode</th>
+                                                        <th style="min-width: 150px;">Nama</th>
+                                                        <th class="text-end">C1</th>
+                                                        <th class="text-end">C2</th>
+                                                        <th class="text-end">C3</th>
+                                                        <th class="text-end">C4</th>
+                                                        <th class="text-end">C5</th>
+                                                        <th class="text-end">C6</th>
+                                                        <th class="text-end">C7</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="weighted-matrix-body"></tbody>
+                                            </table>
+                                        </div>
+
+                                        <div id="weighted-matrix-empty" class="text-center text-muted py-4 d-none">
+                                            <i class="bi bi-calculator fs-1 d-block mb-2"></i>
+                                            Belum ada data mentah untuk dihitung matriks normalisasi.
+                                        </div>
                                     </div>
                                 </div>
                             </div>

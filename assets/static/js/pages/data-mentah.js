@@ -17,6 +17,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var matrixEmpty = document.getElementById("decision-matrix-empty");
     var normalizedBody = document.getElementById("normalized-matrix-body");
     var normalizedEmpty = document.getElementById("normalized-matrix-empty");
+    var weightedBody = document.getElementById("weighted-matrix-body");
+    var weightedEmpty = document.getElementById("weighted-matrix-empty");
 
     var editModalEl = document.getElementById("edit-data-mentah-modal");
     var editForm = document.getElementById("edit-data-mentah-form");
@@ -63,6 +65,15 @@ document.addEventListener("DOMContentLoaded", function () {
     var dataList = [];
     var editingId = null;
     var c7IsBenefit = false;
+    var criteriaWeights = {
+        c1: 20,
+        c2: 20,
+        c3: 20,
+        c4: 15,
+        c5: 5,
+        c6: 10,
+        c7: 10
+    };
 
     function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -466,6 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (normalizedEmpty) {
                 normalizedEmpty.classList.remove("d-none");
             }
+            renderWeightedMatrix([]);
             return;
         }
 
@@ -531,50 +543,113 @@ document.addEventListener("DOMContentLoaded", function () {
             return number !== 0 ? 1 / number / c7Total : 0;
         }
 
-        var optimalCells = scoreFields
-            .map(function (field) {
-                var optimalScore = totals[field] ? 5 / totals[field] : 0;
-                return '<td class="text-end">' + formatNormalized(optimalScore) + "</td>";
+        var normalizedRows = [];
+        var optimalValues = {};
+        scoreFields.forEach(function (field) {
+            optimalValues[field] = totals[field] ? 5 / totals[field] : 0;
+        });
+        optimalValues.c7 = normalizeC7(optimalC7);
+        normalizedRows.push({
+            kode: "A0",
+            nama: "Nilai Optimal",
+            values: optimalValues,
+            isOptimal: true
+        });
+
+        sortedRows.forEach(function (item) {
+            var values = {};
+            scoreFields.forEach(function (field) {
+                values[field] = normalizeScore(field, item[field]);
+            });
+            values.c7 = normalizeC7(item.c7);
+            normalizedRows.push({
+                kode: item.kode_kurir,
+                nama: item.nama_kurir,
+                values: values,
+                isOptimal: false
+            });
+        });
+
+        var rowsHtml = normalizedRows
+            .map(function (row) {
+                var cells = valueFields
+                    .map(function (field) {
+                        return '<td class="text-end">' + formatNormalized(row.values[field]) + "</td>";
+                    })
+                    .join("");
+                var rowClass = row.isOptimal ? ' class="table-light fw-bold"' : "";
+                var kodeCell = row.isOptimal
+                    ? "<td>A0</td>"
+                    : '<td class="fw-bold">' + escapeHtml(row.kode) + "</td>";
+
+                return (
+                    "<tr" +
+                    rowClass +
+                    ">" +
+                    kodeCell +
+                    "<td>" +
+                    escapeHtml(row.nama) +
+                    "</td>" +
+                    cells +
+                    "</tr>"
+                );
             })
             .join("");
 
-        var rowsHtml =
-            '<tr class="table-light fw-bold">' +
-            "<td>A0</td>" +
-            "<td>Nilai Optimal</td>" +
-            optimalCells +
-            '<td class="text-end">' +
-            formatNormalized(normalizeC7(optimalC7)) +
-            "</td>" +
-            "</tr>";
-
-        sortedRows.forEach(function (item) {
-            var scoreCells = scoreFields
-                .map(function (field) {
-                    return (
-                        '<td class="text-end">' +
-                        formatNormalized(normalizeScore(field, item[field])) +
-                        "</td>"
-                    );
-                })
-                .join("");
-
-            rowsHtml +=
-                "<tr>" +
-                '<td class="fw-bold">' +
-                escapeHtml(item.kode_kurir) +
-                "</td>" +
-                "<td>" +
-                escapeHtml(item.nama_kurir) +
-                "</td>" +
-                scoreCells +
-                '<td class="text-end">' +
-                formatNormalized(normalizeC7(item.c7)) +
-                "</td>" +
-                "</tr>";
-        });
-
         normalizedBody.innerHTML = rowsHtml;
+        renderWeightedMatrix(normalizedRows);
+    }
+
+    function renderWeightedMatrix(normalizedRows) {
+        if (!weightedBody) {
+            return;
+        }
+
+        if (!normalizedRows || normalizedRows.length === 0) {
+            weightedBody.innerHTML = "";
+            if (weightedEmpty) {
+                weightedEmpty.classList.remove("d-none");
+            }
+            return;
+        }
+
+        if (weightedEmpty) {
+            weightedEmpty.classList.add("d-none");
+        }
+
+        function weightOf(field) {
+            var weight = Number(criteriaWeights[field]);
+            return Number.isFinite(weight) ? weight / 100 : 0;
+        }
+
+        var rowsHtml = normalizedRows
+            .map(function (row) {
+                var cells = valueFields
+                    .map(function (field) {
+                        var weighted = Number(row.values[field] || 0) * weightOf(field);
+                        return '<td class="text-end">' + formatNormalized(weighted) + "</td>";
+                    })
+                    .join("");
+                var rowClass = row.isOptimal ? ' class="table-light fw-bold"' : "";
+                var kodeCell = row.isOptimal
+                    ? "<td>A0</td>"
+                    : '<td class="fw-bold">' + escapeHtml(row.kode) + "</td>";
+
+                return (
+                    "<tr" +
+                    rowClass +
+                    ">" +
+                    kodeCell +
+                    "<td>" +
+                    escapeHtml(row.nama) +
+                    "</td>" +
+                    cells +
+                    "</tr>"
+                );
+            })
+            .join("");
+
+        weightedBody.innerHTML = rowsHtml;
     }
 
     function renderLoading() {
@@ -867,11 +942,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 return String(item.kode).toUpperCase() === "C7";
             });
 
-            if (c7) {
-                c7IsBenefit = String(c7.jenis).toLowerCase() === "benefit";
-                renderMatrix();
-                renderNormalizedMatrix();
-            }
+            criteria.forEach(function (item) {
+                var key = String(item.kode).toLowerCase();
+                if (key === "c7") {
+                    c7IsBenefit = String(item.jenis).toLowerCase() === "benefit";
+                }
+                if (Object.prototype.hasOwnProperty.call(criteriaWeights, key)) {
+                    var weight = Number(item.bobot);
+                    if (Number.isFinite(weight)) {
+                        criteriaWeights[key] = weight;
+                    }
+                }
+            });
+
+            renderMatrix();
+            renderNormalizedMatrix();
         } catch (error) {
             c7IsBenefit = false;
         }
@@ -896,6 +981,50 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         matrixCollapseEl.addEventListener("hidden.bs.collapse", function () {
             updateMatrixToggle(false);
+        });
+    }
+
+    var normalizedCollapseEl = document.getElementById("normalized-matrix-collapse");
+    var normalizedToggleBtn = document.getElementById("btn-toggle-normalized");
+
+    function updateNormalizedToggle(expanded) {
+        if (!normalizedToggleBtn) {
+            return;
+        }
+        normalizedToggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        normalizedToggleBtn.innerHTML = expanded
+            ? '<i class="bi bi-chevron-up"></i> <span>Sembunyikan</span>'
+            : '<i class="bi bi-chevron-down"></i> <span>Tampilkan</span>';
+    }
+
+    if (normalizedCollapseEl && normalizedToggleBtn) {
+        normalizedCollapseEl.addEventListener("shown.bs.collapse", function () {
+            updateNormalizedToggle(true);
+        });
+        normalizedCollapseEl.addEventListener("hidden.bs.collapse", function () {
+            updateNormalizedToggle(false);
+        });
+    }
+
+    var weightedCollapseEl = document.getElementById("weighted-matrix-collapse");
+    var weightedToggleBtn = document.getElementById("btn-toggle-weighted");
+
+    function updateWeightedToggle(expanded) {
+        if (!weightedToggleBtn) {
+            return;
+        }
+        weightedToggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        weightedToggleBtn.innerHTML = expanded
+            ? '<i class="bi bi-chevron-up"></i> <span>Sembunyikan</span>'
+            : '<i class="bi bi-chevron-down"></i> <span>Tampilkan</span>';
+    }
+
+    if (weightedCollapseEl && weightedToggleBtn) {
+        weightedCollapseEl.addEventListener("shown.bs.collapse", function () {
+            updateWeightedToggle(true);
+        });
+        weightedCollapseEl.addEventListener("hidden.bs.collapse", function () {
+            updateWeightedToggle(false);
         });
     }
 
