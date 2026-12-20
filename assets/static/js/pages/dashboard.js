@@ -1,23 +1,16 @@
 document.addEventListener("DOMContentLoaded", async function () {
-    var api = window.ArasCriteriaApi;
-    if (!api) {
+    var criteriaApi = window.ArasCriteriaApi;
+    var kurirApi = window.ArasKurirApi;
+    var dataApi = window.ArasDataMentahApi;
+
+    if (!criteriaApi || !kurirApi || !dataApi) {
         return;
     }
 
     var alertEl = document.getElementById("dashboard-weight-alert");
-    var tableBody = document.getElementById("dashboard-criteria-body");
-    var emptyState = document.getElementById("dashboard-criteria-empty");
+    var apiAlertEl = document.getElementById("dashboard-api-alert");
     var chartEl = document.getElementById("chart-criteria-weight");
     var chartInstance = null;
-
-    function escapeHtml(value) {
-        return String(value == null ? "" : value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
 
     function formatNumber(value) {
         var number = Number(value);
@@ -36,14 +29,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    function setAlert(className, message) {
-        if (!alertEl) {
-            return;
-        }
-        alertEl.className = className;
-        alertEl.textContent = message;
-    }
-
     function totalBobot(list) {
         var total = list.reduce(function (sum, item) {
             return sum + Number(item.bobot || 0);
@@ -51,59 +36,38 @@ document.addEventListener("DOMContentLoaded", async function () {
         return Math.round(total * 100) / 100;
     }
 
-    function renderStats(criteria, total) {
-        var benefitCount = criteria.filter(function (item) {
-            return item.jenis === "Benefit";
-        }).length;
-        var costCount = criteria.length - benefitCount;
-
-        var totalEl = document.getElementById("stat-total-kriteria");
-        var benefitEl = document.getElementById("stat-kriteria-benefit");
-        var costEl = document.getElementById("stat-kriteria-cost");
-        var bobotEl = document.getElementById("stat-total-bobot");
-
-        if (totalEl) totalEl.textContent = criteria.length;
-        if (benefitEl) benefitEl.textContent = benefitCount;
-        if (costEl) costEl.textContent = costCount;
-        if (bobotEl) bobotEl.textContent = formatNumber(total) + "%";
+    function setWeightAlert(className, message) {
+        if (!alertEl) {
+            return;
+        }
+        alertEl.className = className;
+        alertEl.textContent = message;
     }
 
-    function renderTable(criteria) {
-        if (!tableBody) {
+    function setApiAlert(message) {
+        if (!apiAlertEl) {
             return;
         }
-
-        if (criteria.length === 0) {
-            tableBody.innerHTML = "";
-            if (emptyState) emptyState.classList.remove("d-none");
-            return;
+        if (message) {
+            apiAlertEl.className = "alert alert-danger";
+            apiAlertEl.textContent = message;
+            apiAlertEl.classList.remove("d-none");
+        } else {
+            apiAlertEl.className = "alert alert-danger d-none";
+            apiAlertEl.textContent = "";
         }
+    }
 
-        if (emptyState) emptyState.classList.add("d-none");
-        tableBody.innerHTML = criteria
-            .map(function (item) {
-                var badgeClass =
-                    item.jenis === "Cost" ? "bg-light-danger text-danger" : "bg-light-success text-success";
-                return (
-                    "<tr>" +
-                    '<td class="font-bold">' +
-                    escapeHtml(item.kode) +
-                    "</td>" +
-                    "<td>" +
-                    escapeHtml(item.nama) +
-                    "</td>" +
-                    '<td><span class="badge ' +
-                    badgeClass +
-                    '">' +
-                    escapeHtml(item.jenis) +
-                    "</span></td>" +
-                    '<td class="text-end font-bold">' +
-                    formatNumber(item.bobot) +
-                    "%</td>" +
-                    "</tr>"
-                );
-            })
-            .join("");
+    function renderStats(criteriaList, kurirList, rawRows, total) {
+        var totalEl = document.getElementById("stat-total-kriteria");
+        var kurirEl = document.getElementById("stat-total-kurir");
+        var rawEl = document.getElementById("stat-total-data-mentah");
+        var bobotEl = document.getElementById("stat-total-bobot");
+
+        if (totalEl) totalEl.textContent = criteriaList.length;
+        if (kurirEl) kurirEl.textContent = kurirList.length;
+        if (rawEl) rawEl.textContent = rawRows.length;
+        if (bobotEl) bobotEl.textContent = formatNumber(total) + "%";
     }
 
     function renderChart(criteria) {
@@ -126,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 {
                     name: "Bobot",
                     data: criteria.map(function (item) {
-                        return item.bobot;
+                        return Number(item.bobot);
                     })
                 }
             ],
@@ -169,42 +133,57 @@ document.addEventListener("DOMContentLoaded", async function () {
         chartInstance.render();
     }
 
-    function render(criteria) {
-        var total = totalBobot(criteria);
-        renderStats(criteria, total);
-        renderTable(criteria);
+    var errors = [];
 
-        if (criteria.length === 0) {
-            setAlert("alert alert-info", "Belum ada kriteria di database. Tambahkan pada menu Data Kriteria.");
-        } else if (Math.abs(total - 100) > 0.001) {
-            setAlert(
-                "alert alert-warning",
-                "Total bobot saat ini " + formatNumber(total) + "%. Total bobot kriteria harus 100%."
-            );
-        } else {
-            setAlert("alert alert-success", "Total bobot kriteria sudah 100% dan valid.");
-        }
-
-        renderChart(criteria);
+    function capture(promise) {
+        return promise.catch(function (error) {
+            errors.push(error);
+            return { data: [] };
+        });
     }
 
-    setAlert("alert alert-info", "Memuat data kriteria dari database...");
+    setWeightAlert("alert alert-info", "Memuat data dashboard dari database...");
 
-    try {
-        var response = await api.list();
-        var criteria = Array.isArray(response && response.data) ? sortByKode(response.data) : [];
-        render(criteria);
-    } catch (error) {
-        renderStats([], 0);
-        renderTable([]);
-        if (emptyState) {
-            emptyState.textContent = "Data gagal dimuat.";
-            emptyState.classList.remove("d-none");
-        }
-        setAlert(
-            "alert alert-danger",
-            (error && error.message) || "Gagal memuat data kriteria dari database."
+    var responses = await Promise.all([
+        capture(criteriaApi.list()),
+        capture(kurirApi.list()),
+        capture(dataApi.list())
+    ]);
+
+    var criteriaResponse = responses[0];
+    var kurirResponse = responses[1];
+    var dataResponse = responses[2];
+
+    var criteriaList = sortByKode(
+        Array.isArray(criteriaResponse && criteriaResponse.data) ? criteriaResponse.data : []
+    );
+    var kurirList = Array.isArray(kurirResponse && kurirResponse.data) ? kurirResponse.data : [];
+    var rawRows = Array.isArray(dataResponse && dataResponse.data) ? dataResponse.data : [];
+
+    var total = totalBobot(criteriaList);
+    renderStats(criteriaList, kurirList, rawRows, total);
+    renderChart(criteriaList);
+
+    if (criteriaList.length === 0) {
+        setWeightAlert(
+            "alert alert-info",
+            "Belum ada kriteria di database. Tambahkan pada menu Data Kriteria."
         );
-        renderChart([]);
+    } else if (Math.abs(total - 100) > 0.001) {
+        setWeightAlert(
+            "alert alert-warning",
+            "Total bobot saat ini " + formatNumber(total) + "%. Total bobot kriteria harus 100%."
+        );
+    } else {
+        setWeightAlert("alert alert-success", "Total bobot kriteria sudah 100% dan valid.");
+    }
+
+    if (errors.length > 0) {
+        var firstError = errors[0];
+        setApiAlert(
+            (firstError && firstError.message) || "Sebagian data dashboard gagal dimuat dari database."
+        );
+    } else {
+        setApiAlert("");
     }
 });

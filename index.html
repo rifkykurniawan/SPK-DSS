@@ -69,7 +69,7 @@
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-database-fill"></i>
-                                <span>Data Master</span>
+                                <span></span>Data Master</span>
                             </a>
 
                             <ul class="submenu ">
@@ -80,14 +80,13 @@
                                 <li class="submenu-item ">
                                     <a href="kurir.html" class="submenu-link">Data Kurir</a>
                                 </li>
-
                             </ul>
                         </li>
 
                         <li class="sidebar-item">
                             <a href="data-mentah.html" class='sidebar-link'>
                                 <i class="bi bi-table"></i>
-                                <span>Data Ment</span>ah</span>
+                                <span>Data</span> Mentah</span>
                             </a>
                         </li>
                     </ul>
@@ -108,6 +107,8 @@
                 </p>
             </div>
             <div class="page-content">
+                <div id="dashboard-api-alert" class="alert alert-danger d-none" role="alert"></div>
+
                 <section class="row">
                     <div class="col-6 col-lg-3 col-md-6">
                         <div class="card">
@@ -132,12 +133,12 @@
                                 <div class="row">
                                     <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start">
                                         <div class="stats-icon blue mb-2">
-                                            <i class="iconly-boldCategory"></i>
+                                            <i class="iconly-boldProfile"></i>
                                         </div>
                                     </div>
                                     <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                        <h6 class="text-muted font-semibold">Kriteria Benefit</h6>
-                                        <h6 class="font-extrabold mb-0" id="stat-kriteria-benefit">0</h6>
+                                        <h6 class="text-muted font-semibold">Total Kurir</h6>
+                                        <h6 class="font-extrabold mb-0" id="stat-total-kurir">0</h6>
                                     </div>
                                 </div>
                             </div>
@@ -149,12 +150,12 @@
                                 <div class="row">
                                     <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start">
                                         <div class="stats-icon red mb-2">
-                                            <i class="iconly-boldDiscount"></i>
+                                            <i class="iconly-boldActivity"></i>
                                         </div>
                                     </div>
                                     <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                        <h6 class="text-muted font-semibold">Kriteria Cost</h6>
-                                        <h6 class="font-extrabold mb-0" id="stat-kriteria-cost">0</h6>
+                                        <h6 class="text-muted font-semibold">Data Mentah</h6>
+                                        <h6 class="font-extrabold mb-0" id="stat-total-data-mentah">0</h6>
                                     </div>
                                 </div>
                             </div>
@@ -180,7 +181,7 @@
                 </section>
 
                 <section class="row">
-                    <div class="col-12 col-lg-8">
+                    <div class="col-12">
                         <div class="card">
                             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <h4 class="mb-0">Distribusi Bobot Kriteria</h4>
@@ -194,31 +195,6 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-4">
-                        <div class="card">
-                            <div class="card-header">
-                                <h4>Ringkasan Kriteria</h4>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive" style="max-height: 380px;">
-                                    <table class="table table-hover align-middle mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Kode</th>
-                                                <th>Kriteria</th>
-                                                <th>Jenis</th>
-                                                <th class="text-end">Bobot</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="dashboard-criteria-body"></tbody>
-                                    </table>
-                                </div>
-                                <p id="dashboard-criteria-empty" class="text-center text-muted mb-0 py-3 d-none">
-                                    Belum ada kriteria.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
                 </section>
             </div>
 
@@ -228,18 +204,21 @@
                         <p>2023 &copy; SPK-Kurir</p>
                     </div>
                     <div class="float-end">
-                        <p>Created by RK.dev</p>
+                        <p>Created by</p> RK.dev</p>
                     </div>
                 </div>
             </footer>
         </div>
     </div>
+
     <script src="assets/static/js/components/dark.js"></script>
     <script src="assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
     <script src="assets/compiled/js/app.js"></script>
 
     <script src="assets/extensions/apexcharts/apexcharts.min.js"></script>
     <script src="assets/static/js/pages/aras-criteria-api.js"></script>
+    <script src="assets/static/js/pages/aras-kurir-api.js"></script>
+    <script src="assets/static/js/pages/aras-data-mentah-api.js"></script>
     <script src="assets/static/js/pages/dashboard.js"></script>
 </body>
 

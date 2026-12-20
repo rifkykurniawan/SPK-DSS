@@ -19,6 +19,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var normalizedEmpty = document.getElementById("normalized-matrix-empty");
     var weightedBody = document.getElementById("weighted-matrix-body");
     var weightedEmpty = document.getElementById("weighted-matrix-empty");
+    var hasilBody = document.getElementById("hasil-table-body");
+    var hasilEmpty = document.getElementById("hasil-empty");
 
     var editModalEl = document.getElementById("edit-data-mentah-modal");
     var editForm = document.getElementById("edit-data-mentah-form");
@@ -610,6 +612,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (weightedEmpty) {
                 weightedEmpty.classList.remove("d-none");
             }
+            renderHasilTable([]);
             return;
         }
 
@@ -622,12 +625,24 @@ document.addEventListener("DOMContentLoaded", function () {
             return Number.isFinite(weight) ? weight / 100 : 0;
         }
 
-        var rowsHtml = normalizedRows
+        var weightedRows = normalizedRows.map(function (row) {
+            var values = {};
+            valueFields.forEach(function (field) {
+                values[field] = Number(row.values[field] || 0) * weightOf(field);
+            });
+            return {
+                kode: row.kode,
+                nama: row.nama,
+                isOptimal: row.isOptimal,
+                values: values
+            };
+        });
+
+        var rowsHtml = weightedRows
             .map(function (row) {
                 var cells = valueFields
                     .map(function (field) {
-                        var weighted = Number(row.values[field] || 0) * weightOf(field);
-                        return '<td class="text-end">' + formatNormalized(weighted) + "</td>";
+                        return '<td class="text-end">' + formatNormalized(row.values[field]) + "</td>";
                     })
                     .join("");
                 var rowClass = row.isOptimal ? ' class="table-light fw-bold"' : "";
@@ -650,6 +665,116 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("");
 
         weightedBody.innerHTML = rowsHtml;
+        renderHasilTable(weightedRows);
+    }
+
+    function renderHasilTable(weightedRows) {
+        if (!hasilBody) {
+            return;
+        }
+
+        if (!weightedRows || weightedRows.length === 0) {
+            hasilBody.innerHTML = "";
+            if (hasilEmpty) {
+                hasilEmpty.classList.remove("d-none");
+            }
+            return;
+        }
+
+        if (hasilEmpty) {
+            hasilEmpty.classList.add("d-none");
+        }
+
+        function sumRow(row) {
+            return valueFields.reduce(function (total, field) {
+                return total + Number(row.values[field] || 0);
+            }, 0);
+        }
+
+        var optimalRow = weightedRows[0];
+        var optimalNilai = sumRow(optimalRow);
+
+        var nonOptimal = weightedRows.slice(1).map(function (row, index) {
+            var nilai = sumRow(row);
+            var utility = optimalNilai ? nilai / optimalNilai : 0;
+            return {
+                row: row,
+                index: index,
+                nilai: nilai,
+                utility: utility
+            };
+        });
+
+        var sorted = nonOptimal.slice().sort(function (a, b) {
+            return b.utility - a.utility;
+        });
+        var ranks = {};
+        var currentRank = 1;
+        sorted.forEach(function (entry, i) {
+            if (i > 0 && Math.abs(entry.utility - sorted[i - 1].utility) > 1e-12) {
+                currentRank = i + 1;
+            }
+            ranks[entry.index] = currentRank;
+        });
+
+        function formatHasilNilai(value) {
+            return Number(value || 0).toFixed(9);
+        }
+
+        function buildRowHtml(kode, nama, nilai, utility, presentase, peringkat, isOptimal) {
+            var rowClass = isOptimal ? ' class="table-light fw-bold"' : "";
+            var kodeCell = isOptimal
+                ? "<td>A0</td>"
+                : '<td class="fw-bold">' + escapeHtml(kode) + "</td>";
+
+            return (
+                "<tr" +
+                rowClass +
+                ">" +
+                kodeCell +
+                "<td>" +
+                escapeHtml(nama) +
+                "</td>" +
+                '<td class="text-end">' +
+                formatHasilNilai(nilai) +
+                "</td>" +
+                '<td class="text-end">' +
+                (isOptimal ? "1" : formatNormalized(utility)) +
+                "</td>" +
+                '<td class="text-end">' +
+                presentase +
+                "</td>" +
+                '<td class="text-center fw-bold">' +
+                peringkat +
+                "</td>" +
+                "</tr>"
+            );
+        }
+
+        var rowsHtml = buildRowHtml(
+            optimalRow.kode,
+            optimalRow.nama,
+            optimalNilai,
+            1,
+            "100.00%",
+            "",
+            true
+        );
+
+        nonOptimal.forEach(function (entry) {
+            var presentase = (entry.utility * 100).toFixed(2) + "%";
+            rowsHtml += buildRowHtml(
+                entry.row.kode,
+                entry.row.nama,
+                entry.nilai,
+                entry.utility,
+                presentase,
+                ranks[entry.index],
+                false
+            );
+        });
+
+        hasilBody.innerHTML = rowsHtml;
     }
 
     function renderLoading() {
@@ -1025,6 +1150,28 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         weightedCollapseEl.addEventListener("hidden.bs.collapse", function () {
             updateWeightedToggle(false);
+        });
+    }
+
+    var hasilCollapseEl = document.getElementById("hasil-collapse");
+    var hasilToggleBtn = document.getElementById("btn-toggle-hasil");
+
+    function updateHasilToggle(expanded) {
+        if (!hasilToggleBtn) {
+            return;
+        }
+        hasilToggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        hasilToggleBtn.innerHTML = expanded
+            ? '<i class="bi bi-chevron-up"></i> <span>Sembunyikan</span>'
+            : '<i class="bi bi-chevron-down"></i> <span>Tampilkan</span>';
+    }
+
+    if (hasilCollapseEl && hasilToggleBtn) {
+        hasilCollapseEl.addEventListener("shown.bs.collapse", function () {
+            updateHasilToggle(true);
+        });
+        hasilCollapseEl.addEventListener("hidden.bs.collapse", function () {
+            updateHasilToggle(false);
         });
     }
 

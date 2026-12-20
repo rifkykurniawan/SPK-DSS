@@ -397,7 +397,7 @@
                             <div class="card">
                                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                                     <div>
-                                        <h4 class="card-title mb-1</div>">Matriks Normalisasi</h4>
+                                        <h4 class="card-title mb-1">Matriks Normalisasi</h4>
                                         <p class="text-muted mb-0 small">
                                             Matriks ternormalisasi dikalikan bobot masing-masing kriteria.
                                         </p>
@@ -415,7 +415,7 @@
                                             <table class="table table-bordered align-middle mb-0" id="weighted-matrix-table">
                                                 <thead class="table-light">
                                                     <tr>
-</tr>                                                        <th style="min-width: 80px;">Kode</th>
+                                                        <th style="min-width: 80px;">Kode</th>
                                                         <th style="min-width: 150px;">Nama</th>
                                                         <th class="text-end">C1</th>
                                                         <th class="text-end">C2</th>
@@ -433,6 +433,50 @@
                                         <div id="weighted-matrix-empty" class="text-center text-muted py-4 d-none">
                                             <i class="bi bi-calculator fs-1 d-block mb-2"></i>
                                             Belum ada data mentah untuk dihitung matriks normalisasi.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h4 class="card-title mb-1">Hasil</h4>
+                                        <p class="text-muted mb-0 small">
+                                            Nilai Si = jumlah matriks normalisasi; Utilitas Ki = Nilai Si / Nilai Si optimal; Presentase = Utilitas Ki × 100%; Peringkat berdasarkan Utilitas Ki tertinggi.
+                                        </p>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" id="btn-toggle-hasil"
+                                        data-bs-toggle="collapse" data-bs-target="#hasil-collapse"
+                                        aria-expanded="true" aria-controls="hasil-collapse">
+                                        <i class="bi bi-chevron-up"></i>
+                                        <span>Sembunyikan</span>
+                                    </button>
+                                </div>
+                                <div class="collapse show" id="hasil-collapse">
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered align-middle mb-0" id="hasil-table">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th style="min-width: 80px;">Kode</th>
+                                                        <th class="text-end">Nilai Si</th>
+                                                        <th class="text-end">Utilitas Ki</th>
+                                                        <th class="text-end">Presentase</th>
+                                                        <th class="text-center">Peringkat</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="hasil-table-body"></tbody>
+                                            </table>
+                                        </div>
+
+                                        <div id="hasil-empty" class="text-center text-muted py-4 d-none">
+                                            <i class="bi bi-trophy fs-1 d-block mb-2"></i>
+                                            Belum ada data mentah untuk dihitung hasil.
                                         </div>
                                     </div>
                                 </div>
