@@ -1,7 +1,7 @@
 # Plan: MySQL Database & PHP Backend for SPK Pemilihan Kurir Bintang 5 (ARAS)
 
 **Status:** Draft — not executed  
-**Scope:** Replace the current browser `localStorage` persistence with a MySQL-backed CRUD API built with PHP. Keep the existing Dashboard and Data Kriteria screens built with Bootstrap.
+**Scope:** Replace the current browser `localStorage` persistence with a MySQL-backed CRUD API built with PHP. **MySQL is the single source of truth for all criteria data.** Keep the existing Dashboard and Data Kriteria screens built with Bootstrap.
 
 ---
 
@@ -28,7 +28,7 @@ The CRUD flow already supports create, edit, delete, total-weight validation, an
 ## 2. Goals and Non-Goals
 
 ### Goals
-- Store criteria in MySQL instead of `localStorage`.
+- Store all criteria data in MySQL only; do not persist criteria in `localStorage` or any browser storage.
 - Build a REST-style API using **PHP 8.x + PDO (MySQL driver)**.
 - Keep the current Bootstrap-based Dashboard and Data Kriteria UI/UX.
 - Enforce validation on the server (PHP) as well as the client (JavaScript):
@@ -54,9 +54,11 @@ The CRUD flow already supports create, edit, delete, total-weight validation, an
 ### Confirmed
 | Layer | Choice |
 |---|---|
-| Frontend | HTML + **Bootstrap 5** (existing Mazer template), vanilla JavaScript, jQuery-free |
+| Frontend | HTML + **Bootstrap 5** (existing Mazer template), vanilla JavaScript |
 | Backend | **PHP 8.x** with PDO (`pdo_mysql`) |
 | Database | **MySQL 8.x** (MariaDB 10.4+ compatible if needed) |
+| Data storage | **MySQL only** — all criteria data is read from and written to MySQL |
+| Browser storage | Not used for criteria data; `localStorage` remains only for the existing dark/light theme preference |
 | API format | JSON over HTTP, same-origin `/api` |
 
 ### Recommended implementation style
@@ -280,7 +282,7 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
 - Map server validation errors to existing inline field errors.
 - Keep SweetAlert2 delete confirmation and success toasts.
 - Handle network/server failure with an inline alert or toast.
-- Remove `localStorage` as the source of truth.
+- Remove `localStorage` usage for criteria data completely; MySQL via the PHP API is the only source of truth.
 
 ### `dashboard.js` changes
 - Fetch criteria from the PHP API instead of `localStorage`.
@@ -293,8 +295,10 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
 - Optionally add a small loading indicator in the table/card area.
 
 ### Existing localStorage store
-- Retire `aras-criteria-store.js` after migration.
-- Optional migration helper: if the user has existing localStorage data, provide a one-time import script/button or migrate during development. Since the current seed matches the image, a fresh MySQL seed is usually sufficient.
+- Remove `aras-criteria-store.js` from the runtime; the frontend must never fall back to `localStorage` when the API is unavailable.
+- Data storage is MySQL only. If the API cannot be reached, show an error state instead of reading or writing local data.
+- The only allowed `localStorage` usage in the app is the existing UI theme preference in `dark.js`.
+- Start the database from the MySQL seed data (`seed.sql`). If old browser data must be retained, use a one-time import script that writes to MySQL; it must not remain as runtime storage.
 
 ---
 
@@ -323,7 +327,7 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
 - Update `criteria.js` to use API for list/create/update/delete.
 - Update `dashboard.js` to use API for stats/chart/table.
 - Ensure Bootstrap modal validation messages and SweetAlert2 toasts still work.
-- Remove localStorage usage from runtime.
+- Remove all localStorage usage for criteria data from runtime; MySQL via API is the only data storage.
 
 ### Phase 4 — Verification
 - Load Dashboard and Data Kriteria with PHP + MySQL running.
@@ -336,7 +340,7 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
   - total 100%
 
 ### Phase 5 — Cleanup / documentation
-- Remove obsolete localStorage-only code.
+- Delete obsolete localStorage-only criteria code (`aras-criteria-store.js`).
 - Document database import, PHP configuration, and run commands.
 - Update README with setup instructions.
 
@@ -344,7 +348,8 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
 
 ## 9. Acceptance Criteria
 
-- [ ] Criteria data is stored in MySQL, not `localStorage`.
+- [ ] Criteria data is stored in MySQL only, not `localStorage`.
+- [ ] MySQL is the single source of truth for criteria data; the frontend has no localStorage fallback.
 - [ ] Backend API is implemented in PHP with PDO prepared statements.
 - [ ] Frontend remains built with Bootstrap 5 and existing template styling.
 - [ ] Dashboard and Data Kriteria both read from the same PHP API.
@@ -366,7 +371,7 @@ Create `assets/static/js/pages/aras-criteria-api.js`:
 3. Is authentication required for accessing the CRUD screens?
 4. Should saving be blocked unless total bobot is exactly 100%, or keep the current warning-only behavior when total < 100%?
 5. What are the final official names for criteria C1–C7?
-6. Should the system migrate existing browser localStorage data, or start fresh from MySQL seed data?
+6. Should old browser localStorage data be imported once into MySQL, or start fresh from MySQL seed data?
 
 ---
 
