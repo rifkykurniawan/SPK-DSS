@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Mentah - SPK Pemilihan Kurir Bintang 5 ARAS</title>
+
+    <link rel="shortcut icon" href="./assets/compiled/svg/favicon.svg" type="image/x-icon">
+    <link rel="stylesheet" href="assets/extensions/sweetalert2/sweetalert2.min.css">
+    <link rel="stylesheet" href="./assets/compiled/css/app.css">
+    <link rel="stylesheet" href="./assets/compiled/css/app-dark.css">
+    <link rel="stylesheet" href="./assets/compiled/css/iconly.css">
+</head>
+
+<body>
+    <script src="assets/static/js/initTheme.js"></script>
+    <div id="app">
+        <div id="sidebar">
+            <div class="sidebar-wrapper active">
+                <div class="sidebar-header position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="logo">
+                            <a href="index.html"><img src="./assets/compiled/svg/logo.svg" alt="Logo"></a>
+                        </div>
+                        <div class="theme-toggle d-flex gap-2 align-items-center mt-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"
+                                role="img" class="iconify iconify--system-uicons" width="20" height="20"
+                                preserveAspectRatio="xMidYMid meet" viewBox="0 0 21 21">
+                                <g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M10.5 14.5c2.219 0 4-1.763 4-3.982a4.003 4.003 0 0 0-4-4.018c-2.219 0-4 1.781-4 4c0 2.219 1.781 4 4 4zM4.136 4.136L5.55 5.55m9.9 9.9l1.414 1.414M1.5 10.5h2m14 0h2M4.135 16.863L5.55 15.45m9.899-9.9l1.414-1.415M10.5 19.5v-2m0-14v-2"
+                                        opacity=".3"></path>
+                                    <g transform="translate(-210 -1)">
+                                        <path d="M220.5 2.5v2m6.5.5l-1.5 1.5"></path>
+                                        <circle cx="220.5" cy="11.5" r="4"></circle>
+                                        <path d="m214 5l1.5 1.5m5 14v-2m6.5-.5l-1.5-1.5M214 18l1.5-1.5m-4-5h2m14 0h2"></path>
+                                    </g>
+                                </g>
+                            </svg>
+                            <div class="form-check form-switch fs-6">
+                                <input class="form-check-input me-0" type="checkbox" id="toggle-dark" style="cursor: pointer">
+                                <label class="form-check-label"></label>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"
+                                role="img" class="iconify iconify--mdi" width="20" height="20" preserveAspectRatio="xMidYMid meet"
+                                viewBox="0 0 24 24">
+                                <path fill="currentColor"
+                                    d="m17.75 4.09l-2.53 1.94l.91 3.06l-2.63-1.81l-2.63 1.81l.91-3.06l-2.53-1.94L12.44 4l1.06-3l1.06 3l3.19.09m3.5 6.91l-1.64 1.25l.59 1.98l-1.7-1.17l-1.7 1.17l.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95l2.06.05m-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85c-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14c.4-.4.82-.76 1.27-1.08c.75-.53 1.93.36 1.85 1.19c-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82c-2.81 3.14-2.7 7.96.31 10.98c3.02 3.01 7.84 3.12 10.98.31Z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="sidebar-toggler x">
+                            <a href="#" class="sidebar-hide d-xl-none d-block"><i class="bi bi-x bi-middle"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar-menu">
+                    <ul class="menu">
+                        <li class="sidebar-title">Menu</li>
+
+                        <li class="sidebar-item">
+                            <a href="index.html" class='sidebar-link'>
+                                <i class="bi bi-grid-fill"></i>
+                                <span>Dashboard</span>
+                            </a>
+</span>                        </li>
+
+                        <li class="sidebar-item has-sub active">
+                            <a href="#" class='sidebar-link'>
+                                <i class="bi bi-database-fill"></i>
+                                <span>Data Master</span>
+</span>                            </a>
+
+                            <ul class="submenu ">
+                                <li class="submenu-item ">
+                                    <a href="criteria.html" class="submenu-link">Data Kriteria</a>
+                                </li>
+
+                                <li class="submenu-item ">
+                                    <a href="kurir.html" class="submenu-link">Data Kurir</a>
+                                </li>
+
+                                <li class="submenu-item active">
+                                    <a href="data-mentah.html" class="submenu-link">Data Mentah</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div id="main">
+            <header class="mb-3">
+                <a href="#" class="burger-btn d-block d-xl-none">
+                    <i class="bi bi-justify fs-3"></i>
+                </a>
+            </header>
+
+            <div class="page-heading">
+                <div class="page-title">
+                    <div class="row">
+                        <div class="col-12 col-md-6 order-md-1 order-last">
+                            <h3>Data Mentah</h3>
+                            <p class="text-subtitle text-muted">
+                                Isi nilai mentah C1–C7 untuk setiap kurir. Satu kurir dapat diisi lebih dari satu kali.
+                            </p>
+                        </div>
+                        <div class="col-12 col-md-6 order-md-2 order-first">
+                            <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="index.html">Dashboard</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">Data Mentah</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-content">
+                <section class="section">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title mb-1">Form Data Mentah</h4>
+                                    <p class="text-muted mb-0 small">
+                                        Pilih kurir lalu isi nilai C1–C7. Setiap penyimpanan membuat data baru untuk kurir tersebut.
+                                    </p>
+                                </div>
+                                <div class="card-body">
+                                    <form id="data-mentah-form" novalidate>
+                                        <div id="data-mentah-form-alert" class="alert alert-danger d-none" role="alert"></div>
+
+                                        <div class="row g-3">
+                                            <div class="col-12 col-md-6 col-lg-4">
+                                                <label for="field-kurir" class="form-label">
+                                                    Kurir <span class="text-danger">*</span>
+                                                </label>
+                                                <select class="form-select" id="field-kurir" required>
+                                                    <option value="">Memuat data kurir...</option>
+                                                </select>
+                                                <div class="invalid-feedback" data-error-for="kurir_id"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c1" class="form-label">
+                                                    C1 (Absensi) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c1"
+                                                    data-field="c1" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c1"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c2" class="form-label">
+                                                    C2 (TTD Jam 12.00) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c2"
+                                                    data-field="c2" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c2"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c3" class="form-label">
+                                                    C3 (Suskes) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c3"
+                                                    data-field="c3" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c3"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c4" class="form-label">
+                                                    C4 (Pickup) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c4"
+                                                    data-field="c4" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c4"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c5" class="form-label">
+                                                    C5 (Pelatihan) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c5"
+                                                    data-field="c5" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c5"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c6" class="form-label">
+                                                    C6 (QR) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c6"
+                                                    data-field="c6" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c6"></div>
+                                            </div>
+
+                                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                                <label for="field-c7" class="form-label">
+                                                    C7 (Retur) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" step="any" min="0" class="form-control" id="field-c7"
+                                                    data-field="c7" placeholder="0" required>
+                                                <div class="invalid-feedback" data-error-for="c7"></div>
+                                            </div>
+                                        </div>
+
+                                        <p class="form-text mt-3 mb-0">
+                                            Nilai persentase (C1, C2, C6) diisi sebagai angka, contoh: 96 untuk 96%.
+                                        </p>
+
+                                        <div class="d-flex flex-wrap gap-2 mt-3">
+                                            <button type="submit" class="btn btn-primary" id="btn-save-data-mentah">
+                                                <i class="bi bi-save"></i> Simpan Data
+                                            </button>
+                                            <button type="reset" class="btn btn-outline-secondary" id="btn-reset-data-mentah">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <h4 class="card-title mb-1">Daftar Data Mentah</h4>
+                                        <p class="text-muted mb-0 small">
+                                            Semua data mentah yang sudah tersimpan di database.
+                                        </p>
+                                    </div>
+                                    <span class="badge bg-light-primary text-primary" id="data-mentah-count-badge">0 data</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="data-mentah-list-alert" class="alert alert-danger d-none" role="alert"></div>
+
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered align-middle mb-0" id="data-mentah-table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style="min-width: 80px;">Kode</th>
+                                                    <th style="min-width: 150px;">Nama Kurir</th>
+                                                    <th class="text-end" style="min-width: 110px;">
+                                                        C1
+                                                        <small class="d-block fw-normal text-muted">(Absensi)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 140px;">
+                                                        C2
+                                                        <small class="d-block fw-normal text-muted">(TTD Jam 12.00)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 110px;">
+                                                        C3
+                                                        <small class="d-block fw-normal text-muted">(Suskes)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 110px;">
+                                                        C4
+                                                        <small class="d-block fw-normal text-muted">(Pickup)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 110px;">
+                                                        C5
+                                                        <small class="d-block fw-normal text-muted">(Pelatihan)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 100px;">
+                                                        C6
+                                                        <small class="d-block fw-normal text-muted">(QR)</small>
+                                                    </th>
+                                                    <th class="text-end" style="min-width: 100px;">
+                                                        C7
+                                                        <small class="d-block fw-normal text-muted">(Retur)</small>
+                                                    </th>
+                                                    <th style="min-width: 130px;">Waktu Input</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="data-mentah-table-body"></tbody>
+                                        </table>
+                                    </div>
+
+                                    <div id="data-mentah-empty-state" class="text-center text-muted py-4 d-none">
+                                        <i class="bi bi-table fs-1 d-block mb-2"></i>
+                                        Belum ada data mentah. Isi form di atas untuk menambahkan data.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer>
+                <div class="footer clearfix mb-0 text-muted">
+                    <div class="float-start">
+                        <p>2023 &copy; Mazer</p>
+                    </div>
+                    <div class="float-end">
+                        <p>Crafted with <span class="text-danger"><i class="bi bi-heart-fill icon-mid"></i></span>
+                            by <a href="https://saugi.me">Saugi</a></p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="assets/static/js/components/dark.js"></script>
+    <script src="assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/compiled/js/app.js"></script>
+
+    <script src="assets/extensions/sweetalert2/sweetalert2.min.js"></script>
+    <script src="assets/static/js/pages/aras-kurir-api.js"></script>
+    <script src="assets/static/js/pages/aras-data-mentah-api.js"></script>
+    <script src="assets/static/js/pages/data-mentah.js"></script>
+</body>
+
+</html>
