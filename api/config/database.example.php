@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'host' => getenv('DB_HOST') ?: '192.168.111.105',
+    'host' => getenv('DB_HOST') ?: '127.0.0.1',
     'port' => getenv('DB_PORT') ?: '3306',
     'name' => getenv('DB_NAME') ?: 'spk_aras_kurir',
     'user' => getenv('DB_USER') ?: 'root',

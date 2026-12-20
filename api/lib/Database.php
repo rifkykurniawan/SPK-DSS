@@ -12,7 +12,11 @@ final class Database
             return self::$connection;
         }
 
-        $config = require dirname(__DIR__) . '/config/database.php';
+        $configPath = dirname(__DIR__) . '/config/database.php';
+        if (!is_file($configPath)) {
+            $configPath = dirname(__DIR__) . '/config/database.example.php';
+        }
+        $config = require $configPath;
 
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=%s',
