@@ -11,17 +11,50 @@ final class Criteria
         $this->pdo = $pdo;
     }
 
-    public function kodeExists(string $kode): bool
+    public function findAll(): array
     {
-        $statement = $this->pdo->prepare('SELECT id FROM criteria WHERE kode = :kode LIMIT 1');
-        $statement->execute([':kode' => $kode]);
+        $statement = $this->pdo->query(
+            "SELECT id, kode, nama, jenis, bobot, created_at, updated_at
+             FROM criteria
+             ORDER BY CASE
+                 WHEN kode REGEXP '^C[0-9]+$' THEN CAST(SUBSTRING(kode, 2) AS UNSIGNED)
+                 ELSE 999999
+             END, kode"
+        );
+
+        return array_map([$this, 'formatRow'], $statement->fetchAll());
+    }
+
+    public function kodeExists(string $kode, ?int $excludeId = null): bool
+    {
+        if ($excludeId === null) {
+            $statement = $this->pdo->prepare('SELECT id FROM criteria WHERE kode = :kode LIMIT 1');
+            $statement->execute([':kode' => $kode]);
+            return $statement->fetch() !== false;
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT id FROM criteria WHERE kode = :kode AND id <> :id LIMIT 1'
+        );
+        $statement->execute([
+            ':kode' => $kode,
+            ':id' => $excludeId,
+        ]);
 
         return $statement->fetch() !== false;
     }
 
-    public function totalBobotForUpdate(): float
+    public function totalBobotForUpdate(?int $excludeId = null): float
     {
-        $statement = $this->pdo->query('SELECT id, bobot FROM criteria FOR UPDATE');
+        if ($excludeId === null) {
+            $statement = $this->pdo->query('SELECT id, bobot FROM criteria FOR UPDATE');
+        } else {
+            $statement = $this->pdo->prepare(
+                'SELECT id, bobot FROM criteria WHERE id <> :id FOR UPDATE'
+            );
+            $statement->execute([':id' => $excludeId]);
+        }
+
         $total = 0.0;
 
         foreach ($statement->fetchAll() as $row) {
@@ -54,6 +87,33 @@ final class Criteria
         return $created;
     }
 
+    public function update(int $id, array $data): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE criteria
+             SET kode = :kode, nama = :nama, jenis = :jenis, bobot = :bobot
+             WHERE id = :id'
+        );
+
+        $statement->execute([
+            ':kode' => $data['kode'],
+            ':nama' => $data['nama'],
+            ':jenis' => $data['jenis'],
+            ':bobot' => $data['bobot'],
+            ':id' => $id,
+        ]);
+
+        return $this->findById($id);
+    }
+
+    public function delete(int $id): bool
+    {
+        $statement = $this->pdo->prepare('DELETE FROM criteria WHERE id = :id');
+        $statement->execute([':id' => $id]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
@@ -69,6 +129,11 @@ final class Criteria
             return null;
         }
 
+        return $this->formatRow($row);
+    }
+
+    private function formatRow(array $row): array
+    {
         return [
             'id' => (int) $row['id'],
             'kode' => $row['kode'],

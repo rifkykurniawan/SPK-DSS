@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-    var store = window.ArasCriteriaStore;
-    if (!store) {
+    var api = window.ArasCriteriaApi;
+    if (!api) {
         return;
     }
 
@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("criteria-form");
     var modalTitle = document.getElementById("criteria-modal-title");
     var formAlert = document.getElementById("form-alert");
+    var apiAlert = document.getElementById("criteria-api-alert");
+    var btnAdd = document.getElementById("btn-add-criteria");
     var btnSave = document.getElementById("btn-save");
     var bobotHint = document.getElementById("bobot-hint");
 
@@ -25,7 +27,21 @@ document.addEventListener("DOMContentLoaded", function () {
     var countBadge = document.getElementById("criteria-count-badge");
 
     var modal = modalEl ? new bootstrap.Modal(modalEl) : null;
+    var criteriaList = [];
     var editingId = null;
+    var isLoading = false;
+
+    function formatNumber(value) {
+        var number = Number(value);
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+        return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100);
+    }
+
+    function round2(value) {
+        return Math.round(Number(value) * 100) / 100;
+    }
 
     function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -49,6 +65,19 @@ document.addEventListener("DOMContentLoaded", function () {
             timer: 2200,
             timerProgressBar: true
         });
+    }
+
+    function setApiAlert(message) {
+        if (!apiAlert) {
+            return;
+        }
+        if (message) {
+            apiAlert.textContent = message;
+            apiAlert.classList.remove("d-none");
+        } else {
+            apiAlert.textContent = "";
+            apiAlert.classList.add("d-none");
+        }
     }
 
     function clearErrors() {
@@ -88,13 +117,23 @@ document.addEventListener("DOMContentLoaded", function () {
         return Number(raw);
     }
 
+    function totalBobot(list) {
+        return round2(
+            (list || []).reduce(function (total, item) {
+                return total + Number(item.bobot || 0);
+            }, 0)
+        );
+    }
+
     function getTotalWithoutCurrent() {
-        return store.load().reduce(function (total, item) {
-            if (item.id === editingId) {
-                return total;
-            }
-            return total + Number(item.bobot || 0);
-        }, 0);
+        return round2(
+            criteriaList.reduce(function (total, item) {
+                if (editingId !== null && item.id === editingId) {
+                    return total;
+                }
+                return total + Number(item.bobot || 0);
+            }, 0)
+        );
     }
 
     function updateBobotHint() {
@@ -102,38 +141,35 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         var otherTotal = getTotalWithoutCurrent();
-        var remaining = 100 - otherTotal;
+        var remaining = round2(100 - otherTotal);
         var currentBobot = getBobotValue();
 
         if (!Number.isFinite(currentBobot)) {
             bobotHint.className = "form-text";
             bobotHint.textContent =
-                "Sisa bobot yang dapat digunakan: " + store.formatNumber(remaining) + "%.";
+                "Sisa bobot yang dapat digunakan: " + formatNumber(remaining) + "%.";
             return;
         }
 
-        var afterTotal = otherTotal + currentBobot;
+        var afterTotal = round2(otherTotal + currentBobot);
         if (afterTotal > 100) {
-            bobotHint.textContent =
-                "Total bobot akan menjadi " +
-                store.formatNumber(afterTotal) +
-                "% (melebihi 100%).";
             bobotHint.className = "form-text text-danger";
+            bobotHint.textContent =
+                "Total bobot akan menjadi " + formatNumber(afterTotal) + "% (melebihi 100%).";
         } else {
+            bobotHint.className = "form-text";
             bobotHint.textContent =
                 "Total bobot setelah disimpan: " +
-                store.formatNumber(afterTotal) +
+                formatNumber(afterTotal) +
                 "% (sisa " +
-                store.formatNumber(100 - afterTotal) +
+                formatNumber(100 - afterTotal) +
                 "%).";
-            bobotHint.className = "form-text";
         }
     }
 
     function suggestNextKode() {
-        var list = store.load();
         var maxNumber = 0;
-        list.forEach(function (item) {
+        criteriaList.forEach(function (item) {
             var match = String(item.kode).match(/^C(\d+)$/i);
             if (match) {
                 maxNumber = Math.max(maxNumber, parseInt(match[1], 10));
@@ -142,38 +178,39 @@ document.addEventListener("DOMContentLoaded", function () {
         return "C" + (maxNumber + 1);
     }
 
-    function renderSummary(criteria, totalBobot) {
-        var totalText = store.formatNumber(totalBobot) + "%";
+    function renderSummary(criteria, total) {
+        var totalText = formatNumber(total) + "%";
         if (totalCell) {
             totalCell.textContent = totalText;
         }
         if (countBadge) {
             countBadge.textContent = criteria.length + " kriteria";
         }
-
         if (totalBadge) {
-            var isValid = criteria.length > 0 && Math.abs(totalBobot - 100) <= 0.001;
-            totalBadge.textContent = isValid ? "Total 100% — Valid" : "Total " + totalText + " — harus 100%";
-            totalBadge.className = "badge " + (isValid ? "bg-light-success text-success" : "bg-light-warning text-warning");
+            var isValid = criteria.length > 0 && Math.abs(total - 100) <= 0.001;
+            totalBadge.textContent = isValid
+                ? "Total 100% — Valid"
+                : "Total " + totalText + " — harus 100%";
+            totalBadge.className =
+                "badge " + (isValid ? "bg-light-success text-success" : "bg-light-warning text-warning");
         }
     }
 
     function render() {
-        var criteria = store.sortByKode(store.load());
-        var totalBobot = store.totalBobot(criteria);
+        var total = totalBobot(criteriaList);
+        renderSummary(criteriaList, total);
 
-        renderSummary(criteria, totalBobot);
-
-        if (criteria.length === 0) {
+        if (criteriaList.length === 0) {
             tableBody.innerHTML = "";
             emptyState.classList.remove("d-none");
             return;
         }
 
         emptyState.classList.add("d-none");
-        tableBody.innerHTML = criteria
+        tableBody.innerHTML = criteriaList
             .map(function (item) {
-                var jenisBadge = item.jenis === "Cost" ? "bg-light-danger text-danger" : "bg-light-success text-success";
+                var jenisBadge =
+                    item.jenis === "Cost" ? "bg-light-danger text-danger" : "bg-light-success text-success";
                 return (
                     "<tr>" +
                     '<td><span class="fw-bold">' +
@@ -188,7 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     escapeHtml(item.jenis) +
                     "</span></td>" +
                     '<td class="text-end fw-bold">' +
-                    store.formatNumber(item.bobot) +
+                    formatNumber(item.bobot) +
                     "%</td>" +
                     '<td class="text-end text-nowrap">' +
                     '<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="' +
@@ -206,7 +243,49 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("");
     }
 
+    function renderLoading() {
+        if (emptyState) {
+            emptyState.classList.add("d-none");
+        }
+        if (tableBody) {
+            tableBody.innerHTML =
+                '<tr><td colspan="5" class="text-center text-muted py-4">' +
+                '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
+                "Memuat data kriteria dari database..." +
+                "</td></tr>";
+        }
+    }
+
+    async function loadCriteria() {
+        isLoading = true;
+        if (btnAdd) {
+            btnAdd.disabled = true;
+        }
+        setApiAlert("");
+        renderLoading();
+
+        try {
+            var response = await api.list();
+            criteriaList = Array.isArray(response && response.data) ? response.data : [];
+            render();
+        } catch (error) {
+            criteriaList = [];
+            render();
+            tableBody.innerHTML = "";
+            emptyState.classList.add("d-none");
+            setApiAlert(error && error.message ? error.message : "Gagal memuat data kriteria dari database.");
+        } finally {
+            isLoading = false;
+            if (btnAdd) {
+                btnAdd.disabled = false;
+            }
+        }
+    }
+
     function openCreateModal() {
+        if (isLoading) {
+            return;
+        }
         editingId = null;
         clearErrors();
         form.reset();
@@ -221,16 +300,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function openEditModal(id) {
-        var item = store.load().find(function (entry) {
-            return entry.id === id;
+        var numericId = Number(id);
+        var item = criteriaList.find(function (entry) {
+            return entry.id === numericId;
         });
+
         if (!item) {
             showToast("error", "Kriteria tidak ditemukan");
-            render();
+            loadCriteria();
             return;
         }
 
-        editingId = id;
+        editingId = numericId;
         clearErrors();
         modalTitle.textContent = "Edit Kriteria";
         btnSave.textContent = "Perbarui";
@@ -244,7 +325,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function validate(list) {
+    function validate() {
         var errors = {};
         var kode = String(fields.kode.value || "").trim().toUpperCase();
         var nama = String(fields.nama.value || "").trim();
@@ -256,7 +337,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } else if (!/^[A-Za-z0-9_-]+$/.test(kode)) {
             errors.kode = "Kode hanya boleh berisi huruf, angka, tanda hubung, atau underscore.";
         } else {
-            var duplicate = list.some(function (item) {
+            var duplicate = criteriaList.some(function (item) {
                 return item.id !== editingId && String(item.kode).toUpperCase() === kode;
             });
             if (duplicate) {
@@ -286,17 +367,35 @@ document.addEventListener("DOMContentLoaded", function () {
                 kode: kode,
                 nama: nama,
                 jenis: jenis,
-                bobot: Number.isFinite(bobot) ? Math.round(bobot * 100) / 100 : 0
+                bobot: Number.isFinite(bobot) ? round2(bobot) : 0
             }
         };
     }
 
-    form.addEventListener("submit", function (event) {
+    function applyServerError(error) {
+        var fieldsErrors = error && error.fields ? error.fields : {};
+        var errorNames = Object.keys(fieldsErrors);
+
+        errorNames.forEach(function (name) {
+            if (fieldsErrors[name]) {
+                setError(name, fieldsErrors[name]);
+            }
+        });
+
+        if (error && error.code === "DUPLICATE_KODE" && !fieldsErrors.kode) {
+            setError("kode", error.message);
+        }
+
+        setFormAlert(
+            (error && error.message) || "Gagal menyimpan kriteria. Periksa kembali data yang diisi."
+        );
+    }
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
         clearErrors();
 
-        var list = store.load();
-        var result = validate(list);
+        var result = validate();
         var errorNames = Object.keys(result.errors);
 
         if (errorNames.length > 0) {
@@ -307,58 +406,44 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        var otherTotal = list.reduce(function (total, item) {
-            if (item.id === editingId) {
-                return total;
-            }
-            return total + Number(item.bobot || 0);
-        }, 0);
-        var newTotal = otherTotal + result.data.bobot;
+        var otherTotal = getTotalWithoutCurrent();
+        var newTotal = round2(otherTotal + result.data.bobot);
 
         if (newTotal > 100) {
             var overMessage =
                 "Total bobot melebihi 100%. Total saat ini " +
-                store.formatNumber(otherTotal) +
+                formatNumber(otherTotal) +
                 "%, sisa bobot yang tersedia " +
-                store.formatNumber(100 - otherTotal) +
+                formatNumber(100 - otherTotal) +
                 "%.";
             setError("bobot", overMessage);
             setFormAlert(overMessage);
             return;
         }
 
-        if (editingId) {
-            var updated = list.map(function (item) {
-                if (item.id !== editingId) {
-                    return item;
-                }
-                return {
-                    id: item.id,
-                    kode: result.data.kode,
-                    nama: result.data.nama,
-                    jenis: result.data.jenis,
-                    bobot: result.data.bobot
-                };
-            });
-            store.save(updated);
-            showToast("success", "Kriteria berhasil diperbarui");
-        } else {
-            var newItem = {
-                id: "c" + Date.now() + Math.floor(Math.random() * 1000),
-                kode: result.data.kode,
-                nama: result.data.nama,
-                jenis: result.data.jenis,
-                bobot: result.data.bobot
-            };
-            list.push(newItem);
-            store.save(list);
-            showToast("success", "Kriteria berhasil ditambahkan");
-        }
+        var originalText = btnSave.textContent;
+        btnSave.disabled = true;
+        btnSave.textContent = editingId !== null ? "Memperbarui..." : "Menyimpan...";
 
-        if (modal) {
-            modal.hide();
+        try {
+            if (editingId !== null) {
+                await api.update(editingId, result.data);
+                showToast("success", "Kriteria berhasil diperbarui");
+            } else {
+                await api.create(result.data);
+                showToast("success", "Kriteria berhasil ditambahkan");
+            }
+
+            if (modal) {
+                modal.hide();
+            }
+            await loadCriteria();
+        } catch (error) {
+            applyServerError(error);
+        } finally {
+            btnSave.disabled = false;
+            btnSave.textContent = originalText;
         }
-        render();
     });
 
     tableBody.addEventListener("click", function (event) {
@@ -376,8 +461,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (action === "delete") {
-            var item = store.load().find(function (entry) {
-                return entry.id === id;
+            var numericId = Number(id);
+            var item = criteriaList.find(function (entry) {
+                return entry.id === numericId;
             });
             if (!item) {
                 return;
@@ -385,12 +471,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (typeof Swal === "undefined") {
                 if (window.confirm("Hapus kriteria " + item.kode + " - " + item.nama + "?")) {
-                    store.save(
-                        store.load().filter(function (entry) {
-                            return entry.id !== id;
+                    api.remove(numericId)
+                        .then(function () {
+                            return loadCriteria();
                         })
-                    );
-                    render();
+                        .catch(function (error) {
+                            window.alert((error && error.message) || "Gagal menghapus kriteria.");
+                        });
                 }
                 return;
             }
@@ -414,18 +501,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (!result.isConfirmed) {
                     return;
                 }
-                store.save(
-                    store.load().filter(function (entry) {
-                        return entry.id !== id;
+
+                api.remove(numericId)
+                    .then(function () {
+                        showToast("success", "Kriteria berhasil dihapus");
+                        return loadCriteria();
                     })
-                );
-                render();
-                showToast("success", "Kriteria berhasil dihapus");
+                    .catch(function (error) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Gagal menghapus",
+                            text: (error && error.message) || "Terjadi kesalahan."
+                        });
+                    });
             });
         }
     });
 
-    document.getElementById("btn-add-criteria").addEventListener("click", openCreateModal);
+    btnAdd.addEventListener("click", openCreateModal);
 
     ["kode", "nama", "jenis", "bobot"].forEach(function (name) {
         var eventName = name === "jenis" ? "change" : "input";
@@ -448,11 +541,5 @@ document.addEventListener("DOMContentLoaded", function () {
         clearErrors();
     });
 
-    window.addEventListener("storage", function (event) {
-        if (event.key === store.STORAGE_KEY) {
-            render();
-        }
-    });
-
-    render();
+    loadCriteria();
 });
