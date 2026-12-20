@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var countBadge = document.getElementById("data-mentah-count-badge");
     var matrixBody = document.getElementById("decision-matrix-body");
     var matrixEmpty = document.getElementById("decision-matrix-empty");
+    var normalizedBody = document.getElementById("normalized-matrix-body");
+    var normalizedEmpty = document.getElementById("normalized-matrix-empty");
 
     var editModalEl = document.getElementById("edit-data-mentah-modal");
     var editForm = document.getElementById("edit-data-mentah-form");
@@ -102,6 +104,14 @@ document.addEventListener("DOMContentLoaded", function () {
             return 2;
         }
         return 1;
+    }
+
+    function formatNormalized(value) {
+        var number = Number(value);
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+        return String(Number(number.toFixed(8)));
     }
 
     function formatDateTime(value) {
@@ -279,6 +289,7 @@ document.addEventListener("DOMContentLoaded", function () {
             tableBody.innerHTML = "";
             emptyState.classList.remove("d-none");
             renderMatrix();
+            renderNormalizedMatrix();
             return;
         }
 
@@ -325,6 +336,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("");
 
         renderMatrix();
+        renderNormalizedMatrix();
     }
 
     function renderMatrix() {
@@ -442,6 +454,127 @@ document.addEventListener("DOMContentLoaded", function () {
             "</tr>";
 
         matrixBody.innerHTML = rowsHtml;
+    }
+
+    function renderNormalizedMatrix() {
+        if (!normalizedBody) {
+            return;
+        }
+
+        if (dataList.length === 0) {
+            normalizedBody.innerHTML = "";
+            if (normalizedEmpty) {
+                normalizedEmpty.classList.remove("d-none");
+            }
+            return;
+        }
+
+        if (normalizedEmpty) {
+            normalizedEmpty.classList.add("d-none");
+        }
+
+        var sortedRows = dataList.slice().sort(function (a, b) {
+            var byKode = String(a.kode_kurir).localeCompare(String(b.kode_kurir), undefined, {
+                numeric: true,
+                sensitivity: "base"
+            });
+            if (byKode !== 0) {
+                return byKode;
+            }
+            return Number(a.id) - Number(b.id);
+        });
+
+        var totals = {};
+        scoreFields.forEach(function (field) {
+            var sum = 5;
+            sortedRows.forEach(function (item) {
+                sum += convertScore(field, item[field]);
+            });
+            totals[field] = sum;
+        });
+
+        var c7Values = sortedRows.map(function (item) {
+            return Number(item.c7) || 0;
+        });
+        var optimalC7 = 0;
+        if (c7Values.length > 0) {
+            optimalC7 = c7IsBenefit ? Math.max.apply(null, c7Values) : Math.min.apply(null, c7Values);
+        }
+
+        var c7ColumnValues = [optimalC7].concat(c7Values);
+        var c7Total = 0;
+        if (c7IsBenefit) {
+            c7Total = c7ColumnValues.reduce(function (total, value) {
+                return total + value;
+            }, 0);
+        } else {
+            c7Total = c7ColumnValues.reduce(function (total, value) {
+                return total + (value !== 0 ? 1 / value : 0);
+            }, 0);
+        }
+
+        function normalizeScore(field, value) {
+            if (!totals[field]) {
+                return 0;
+            }
+            return convertScore(field, value) / totals[field];
+        }
+
+        function normalizeC7(value) {
+            var number = Number(value) || 0;
+            if (!c7Total) {
+                return 0;
+            }
+            if (c7IsBenefit) {
+                return number / c7Total;
+            }
+            return number !== 0 ? 1 / number / c7Total : 0;
+        }
+
+        var optimalCells = scoreFields
+            .map(function (field) {
+                var optimalScore = totals[field] ? 5 / totals[field] : 0;
+                return '<td class="text-end">' + formatNormalized(optimalScore) + "</td>";
+            })
+            .join("");
+
+        var rowsHtml =
+            '<tr class="table-light fw-bold">' +
+            "<td>A0</td>" +
+            "<td>Nilai Optimal</td>" +
+            optimalCells +
+            '<td class="text-end">' +
+            formatNormalized(normalizeC7(optimalC7)) +
+            "</td>" +
+            "</tr>";
+
+        sortedRows.forEach(function (item) {
+            var scoreCells = scoreFields
+                .map(function (field) {
+                    return (
+                        '<td class="text-end">' +
+                        formatNormalized(normalizeScore(field, item[field])) +
+                        "</td>"
+                    );
+                })
+                .join("");
+
+            rowsHtml +=
+                "<tr>" +
+                '<td class="fw-bold">' +
+                escapeHtml(item.kode_kurir) +
+                "</td>" +
+                "<td>" +
+                escapeHtml(item.nama_kurir) +
+                "</td>" +
+                scoreCells +
+                '<td class="text-end">' +
+                formatNormalized(normalizeC7(item.c7)) +
+                "</td>" +
+                "</tr>";
+        });
+
+        normalizedBody.innerHTML = rowsHtml;
     }
 
     function renderLoading() {
@@ -737,6 +870,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (c7) {
                 c7IsBenefit = String(c7.jenis).toLowerCase() === "benefit";
                 renderMatrix();
+                renderNormalizedMatrix();
             }
         } catch (error) {
             c7IsBenefit = false;
