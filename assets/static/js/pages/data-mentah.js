@@ -60,6 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var kurirList = [];
     var dataList = [];
     var editingId = null;
+    var c7IsBenefit = false;
 
     function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -357,7 +358,10 @@ document.addEventListener("DOMContentLoaded", function () {
         var c7Values = sortedRows.map(function (item) {
             return Number(item.c7) || 0;
         });
-        var optimalC7 = c7Values.length > 0 ? Math.min.apply(null, c7Values) : 0;
+        var optimalC7 = 0;
+        if (c7Values.length > 0) {
+            optimalC7 = c7IsBenefit ? Math.max.apply(null, c7Values) : Math.min.apply(null, c7Values);
+        }
 
         var optimalCells = scoreFields
             .map(function () {
@@ -407,12 +411,34 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .join("");
 
+        var c7ColumnValues = [optimalC7].concat(
+            sortedRows.map(function (item) {
+                return Number(item.c7) || 0;
+            })
+        );
+        var c7SummaryCell;
+
+        if (c7IsBenefit) {
+            var totalC7 = c7ColumnValues.reduce(function (total, value) {
+                return total + value;
+            }, 0);
+            c7SummaryCell = '<td class="text-center fw-bold">' + escapeHtml(formatNumber(totalC7)) + "</td>";
+        } else {
+            var reciprocalTotal = c7ColumnValues.reduce(function (total, value) {
+                return total + (value !== 0 ? 1 / value : 0);
+            }, 0);
+            c7SummaryCell =
+                '<td class="text-center fw-bold">' +
+                escapeHtml(String(Number(reciprocalTotal.toFixed(8)))) +
+                "</td>";
+        }
+
         rowsHtml +=
             "<tr>" +
             "<td></td>" +
             '<td class="fw-bold">Jumlah Kolom (Benefit)</td>' +
             sumCells +
-            '<td class="text-center">-</td>' +
+            c7SummaryCell +
             "</tr>";
 
         matrixBody.innerHTML = rowsHtml;
@@ -696,6 +722,50 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    async function loadC7Type() {
+        if (!window.ArasCriteriaApi) {
+            return;
+        }
+
+        try {
+            var response = await window.ArasCriteriaApi.list();
+            var criteria = Array.isArray(response && response.data) ? response.data : [];
+            var c7 = criteria.find(function (item) {
+                return String(item.kode).toUpperCase() === "C7";
+            });
+
+            if (c7) {
+                c7IsBenefit = String(c7.jenis).toLowerCase() === "benefit";
+                renderMatrix();
+            }
+        } catch (error) {
+            c7IsBenefit = false;
+        }
+    }
+
+    var matrixCollapseEl = document.getElementById("decision-matrix-collapse");
+    var matrixToggleBtn = document.getElementById("btn-toggle-matrix");
+
+    function updateMatrixToggle(expanded) {
+        if (!matrixToggleBtn) {
+            return;
+        }
+        matrixToggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+        matrixToggleBtn.innerHTML = expanded
+            ? '<i class="bi bi-chevron-up"></i> <span>Sembunyikan</span>'
+            : '<i class="bi bi-chevron-down"></i> <span>Tampilkan</span>';
+    }
+
+    if (matrixCollapseEl && matrixToggleBtn) {
+        matrixCollapseEl.addEventListener("shown.bs.collapse", function () {
+            updateMatrixToggle(true);
+        });
+        matrixCollapseEl.addEventListener("hidden.bs.collapse", function () {
+            updateMatrixToggle(false);
+        });
+    }
+
     loadKurirOptions();
     loadDataMentah();
+    loadC7Type();
 });
