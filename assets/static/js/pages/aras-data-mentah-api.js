@@ -56,12 +56,25 @@
             .then(parseResponse);
     }
 
+    function withId(id) {
+        return BASE_URL + "?id=" + encodeURIComponent(id);
+    }
+
     global.ArasDataMentahApi = {
         list: function () {
             return request("GET", BASE_URL);
         },
+        get: function (id) {
+            return request("GET", withId(id));
+        },
         create: function (payload) {
             return request("POST", BASE_URL, payload);
+        },
+        update: function (id, payload) {
+            return request("PUT", withId(id), payload);
+        },
+        remove: function (id) {
+            return request("DELETE", withId(id));
         }
     };
 })(window);

@@ -14,6 +14,13 @@ document.addEventListener("DOMContentLoaded", function () {
     var emptyState = document.getElementById("data-mentah-empty-state");
     var countBadge = document.getElementById("data-mentah-count-badge");
 
+    var editModalEl = document.getElementById("edit-data-mentah-modal");
+    var editForm = document.getElementById("edit-data-mentah-form");
+    var editFormAlert = document.getElementById("edit-data-mentah-form-alert");
+    var editKurirSelect = document.getElementById("edit-field-kurir");
+    var btnUpdate = document.getElementById("btn-update-data-mentah");
+    var editModal = editModalEl ? new bootstrap.Modal(editModalEl) : null;
+
     var valueFields = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
     var percentFields = ["c1", "c2", "c6"];
     var fieldLabels = {
@@ -26,15 +33,22 @@ document.addEventListener("DOMContentLoaded", function () {
         c7: "C7 (Retur)"
     };
 
-    var fields = {
-        kurir_id: kurirSelect
-    };
+    function buildFields(prefix) {
+        var map = {
+            kurir_id: document.getElementById(prefix + "field-kurir")
+        };
+        valueFields.forEach(function (name) {
+            map[name] = document.getElementById(prefix + "field-" + name);
+        });
+        return map;
+    }
 
-    valueFields.forEach(function (name) {
-        fields[name] = document.getElementById("field-" + name);
-    });
+    var createFields = buildFields("");
+    var editFields = buildFields("edit-");
 
+    var kurirList = [];
     var dataList = [];
+    var editingId = null;
 
     function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -87,14 +101,14 @@ document.addEventListener("DOMContentLoaded", function () {
         element.textContent = "";
     }
 
-    function showToast(title) {
+    function showToast(icon, title) {
         if (typeof Swal === "undefined") {
             return;
         }
         Swal.fire({
             toast: true,
             position: "top-end",
-            icon: "success",
+            icon: icon,
             title: title,
             showConfirmButton: false,
             timer: 2200,
@@ -102,28 +116,27 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    function clearErrors() {
-        hideAlert(formAlert);
-        Object.keys(fields).forEach(function (name) {
-            var field = fields[name];
+    function clearFormErrors(targetForm, fieldsMap) {
+        Object.keys(fieldsMap).forEach(function (name) {
+            var field = fieldsMap[name];
             if (!field) {
                 return;
             }
             field.classList.remove("is-invalid");
-            var errorEl = form.querySelector('[data-error-for="' + name + '"]');
+            var errorEl = targetForm.querySelector('[data-error-for="' + name + '"]');
             if (errorEl) {
                 errorEl.textContent = "";
             }
         });
     }
 
-    function setError(name, message) {
-        var field = fields[name];
+    function setFieldError(targetForm, fieldsMap, name, message) {
+        var field = fieldsMap[name];
         if (!field) {
             return;
         }
         field.classList.add("is-invalid");
-        var errorEl = form.querySelector('[data-error-for="' + name + '"]');
+        var errorEl = targetForm.querySelector('[data-error-for="' + name + '"]');
         if (errorEl) {
             errorEl.textContent = message;
         }
@@ -140,18 +153,19 @@ document.addEventListener("DOMContentLoaded", function () {
         return Number(raw);
     }
 
-    function validate() {
+    function validateFields(fieldsMap) {
         var errors = {};
         var payload = {};
+        var kurirField = fieldsMap.kurir_id;
 
-        if (!kurirSelect.value) {
+        if (!kurirField || !kurirField.value) {
             errors.kurir_id = "Kurir wajib dipilih.";
         } else {
-            payload.kurir_id = Number(kurirSelect.value);
+            payload.kurir_id = Number(kurirField.value);
         }
 
         valueFields.forEach(function (name) {
-            var number = getNumberValue(fields[name]);
+            var number = getNumberValue(fieldsMap[name]);
             if (!Number.isFinite(number)) {
                 errors[name] = fieldLabels[name] + " wajib diisi dengan angka.";
             } else if (number < 0) {
@@ -165,6 +179,58 @@ document.addEventListener("DOMContentLoaded", function () {
             errors: errors,
             payload: payload
         };
+    }
+
+    function populateKurirSelect(selectEl, selectedValue) {
+        if (!selectEl) {
+            return;
+        }
+
+        selectEl.innerHTML = "";
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = kurirList.length > 0 ? "Pilih Kurir" : "Belum ada data kurir";
+        selectEl.appendChild(placeholder);
+
+        kurirList.forEach(function (item) {
+            var option = document.createElement("option");
+            option.value = String(item.id);
+            option.textContent = item.kode + " - " + item.nama;
+            if (
+                selectedValue !== undefined &&
+                selectedValue !== null &&
+                String(selectedValue) === String(item.id)
+            ) {
+                option.selected = true;
+            }
+            selectEl.appendChild(option);
+        });
+    }
+
+    async function loadKurirOptions() {
+        try {
+            var response = await kurirApi.list();
+            kurirList = Array.isArray(response && response.data) ? response.data : [];
+
+            populateKurirSelect(kurirSelect);
+            populateKurirSelect(editKurirSelect);
+
+            if (kurirList.length === 0) {
+                showAlert(
+                    formAlert,
+                    "warning",
+                    "Belum ada data kurir. Tambahkan data kurir terlebih dahulu pada menu Data Kurir."
+                );
+            }
+        } catch (error) {
+            kurirSelect.innerHTML = '<option value="">Gagal memuat data kurir</option>';
+            editKurirSelect.innerHTML = '<option value="">Gagal memuat data kurir</option>';
+            showAlert(
+                formAlert,
+                "danger",
+                (error && error.message) || "Gagal memuat data kurir."
+            );
+        }
     }
 
     function renderTable() {
@@ -205,6 +271,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     '<td class="text-nowrap">' +
                     escapeHtml(formatDateTime(item.created_at)) +
                     "</td>" +
+                    '<td class="text-end text-nowrap">' +
+                    '<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="' +
+                    escapeHtml(item.id) +
+                    '" title="Edit data mentah">' +
+                    '<i class="bi bi-pencil-square"></i> Edit</button>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="' +
+                    escapeHtml(item.id) +
+                    '" title="Hapus data mentah">' +
+                    '<i class="bi bi-trash"></i> Hapus</button>' +
+                    "</td>" +
                     "</tr>"
                 );
             })
@@ -217,42 +293,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (tableBody) {
             tableBody.innerHTML =
-                '<tr><td colspan="10" class="text-center text-muted py-4">' +
+                '<tr><td colspan="11" class="text-center text-muted py-4">' +
                 '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' +
                 "Memuat data mentah dari database..." +
                 "</td></tr>";
-        }
-    }
-
-    async function loadKurirOptions() {
-        try {
-            var response = await kurirApi.list();
-            var list = Array.isArray(response && response.data) ? response.data : [];
-
-            kurirSelect.innerHTML = '<option value="">Pilih Kurir</option>';
-            if (list.length === 0) {
-                kurirSelect.innerHTML = '<option value="">Belum ada data kurir</option>';
-                showAlert(
-                    formAlert,
-                    "warning",
-                    "Belum ada data kurir. Tambahkan data kurir terlebih dahulu pada menu Data Kurir."
-                );
-                return;
-            }
-
-            list.forEach(function (item) {
-                var option = document.createElement("option");
-                option.value = String(item.id);
-                option.textContent = item.kode + " - " + item.nama;
-                kurirSelect.appendChild(option);
-            });
-        } catch (error) {
-            kurirSelect.innerHTML = '<option value="">Gagal memuat data kurir</option>';
-            showAlert(
-                formAlert,
-                "danger",
-                (error && error.message) || "Gagal memuat data kurir."
-            );
         }
     }
 
@@ -277,16 +321,44 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function openEditModal(id) {
+        var numericId = Number(id);
+        var item = dataList.find(function (entry) {
+            return entry.id === numericId;
+        });
+
+        if (!item) {
+            showToast("error", "Data mentah tidak ditemukan");
+            loadDataMentah();
+            return;
+        }
+
+        editingId = numericId;
+        clearFormErrors(editForm, editFields);
+        hideAlert(editFormAlert);
+        populateKurirSelect(editKurirSelect, item.kurir_id);
+
+        valueFields.forEach(function (name) {
+            editFields[name].value = formatNumber(item[name]);
+            editFields[name].classList.remove("is-invalid");
+        });
+
+        if (editModal) {
+            editModal.show();
+        }
+    }
+
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
-        clearErrors();
+        clearFormErrors(form, createFields);
+        hideAlert(formAlert);
 
-        var result = validate();
+        var result = validateFields(createFields);
         var errorNames = Object.keys(result.errors);
 
         if (errorNames.length > 0) {
             errorNames.forEach(function (name) {
-                setError(name, result.errors[name]);
+                setFieldError(form, createFields, name, result.errors[name]);
             });
             showAlert(formAlert, "danger", "Periksa kembali data yang diisi.");
             return;
@@ -298,11 +370,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             var response = await dataApi.create(result.payload);
-            showToast((response && response.message) || "Data mentah berhasil disimpan.");
+            showToast("success", (response && response.message) || "Data mentah berhasil disimpan.");
 
             valueFields.forEach(function (name) {
-                fields[name].value = "";
-                fields[name].classList.remove("is-invalid");
+                createFields[name].value = "";
+                createFields[name].classList.remove("is-invalid");
                 var errorEl = form.querySelector('[data-error-for="' + name + '"]');
                 if (errorEl) {
                     errorEl.textContent = "";
@@ -310,12 +382,12 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             await loadDataMentah();
-            fields.c1.focus();
+            createFields.c1.focus();
         } catch (error) {
             var fieldsErrors = error && error.fields ? error.fields : {};
             Object.keys(fieldsErrors).forEach(function (name) {
                 if (fieldsErrors[name]) {
-                    setError(name, fieldsErrors[name]);
+                    setFieldError(form, createFields, name, fieldsErrors[name]);
                 }
             });
             showAlert(
@@ -329,27 +401,169 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    editForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearFormErrors(editForm, editFields);
+        hideAlert(editFormAlert);
+
+        var result = validateFields(editFields);
+        var errorNames = Object.keys(result.errors);
+
+        if (errorNames.length > 0) {
+            errorNames.forEach(function (name) {
+                setFieldError(editForm, editFields, name, result.errors[name]);
+            });
+            showAlert(editFormAlert, "danger", "Periksa kembali data yang diisi.");
+            return;
+        }
+
+        if (editingId === null) {
+            showAlert(editFormAlert, "danger", "Data yang akan diedit tidak ditemukan.");
+            return;
+        }
+
+        var originalHtml = btnUpdate.innerHTML;
+        btnUpdate.disabled = true;
+        btnUpdate.textContent = "Memperbarui...";
+
+        try {
+            var response = await dataApi.update(editingId, result.payload);
+            showToast("success", (response && response.message) || "Data mentah berhasil diperbarui.");
+
+            if (editModal) {
+                editModal.hide();
+            }
+            await loadDataMentah();
+        } catch (error) {
+            var fieldsErrors = error && error.fields ? error.fields : {};
+            Object.keys(fieldsErrors).forEach(function (name) {
+                if (fieldsErrors[name]) {
+                    setFieldError(editForm, editFields, name, fieldsErrors[name]);
+                }
+            });
+            showAlert(
+                editFormAlert,
+                "danger",
+                (error && error.message) || "Gagal memperbarui data mentah."
+            );
+        } finally {
+            btnUpdate.disabled = false;
+            btnUpdate.innerHTML = originalHtml;
+        }
+    });
+
+    function deleteRow(id) {
+        var numericId = Number(id);
+        var item = dataList.find(function (entry) {
+            return entry.id === numericId;
+        });
+
+        if (!item) {
+            showToast("error", "Data mentah tidak ditemukan");
+            loadDataMentah();
+            return;
+        }
+
+        if (typeof Swal === "undefined") {
+            if (window.confirm("Hapus data mentah " + item.kode_kurir + " - " + item.nama_kurir + "?")) {
+                dataApi.remove(numericId)
+                    .then(function () {
+                        showToast("success", "Data mentah berhasil dihapus");
+                        return loadDataMentah();
+                    })
+                    .catch(function (error) {
+                        window.alert((error && error.message) || "Gagal menghapus data mentah.");
+                    });
+            }
+            return;
+        }
+
+        Swal.fire({
+            title: "Hapus data mentah?",
+            html:
+                "Data mentah untuk <strong>" +
+                escapeHtml(item.kode_kurir) +
+                " - " +
+                escapeHtml(item.nama_kurir) +
+                "</strong> akan dihapus permanen.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Ya, hapus",
+            cancelButtonText: "Batal",
+            reverseButtons: true
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            dataApi.remove(numericId)
+                .then(function () {
+                    showToast("success", "Data mentah berhasil dihapus");
+                    return loadDataMentah();
+                })
+                .catch(function (error) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Gagal menghapus",
+                        text: (error && error.message) || "Terjadi kesalahan."
+                    });
+                });
+        });
+    }
+
+    tableBody.addEventListener("click", function (event) {
+        var button = event.target.closest("button[data-action]");
+        if (!button) {
+            return;
+        }
+
+        var id = button.getAttribute("data-id");
+        var action = button.getAttribute("data-action");
+
+        if (action === "edit") {
+            openEditModal(id);
+        } else if (action === "delete") {
+            deleteRow(id);
+        }
+    });
+
     form.addEventListener("reset", function () {
         setTimeout(function () {
-            clearErrors();
+            clearFormErrors(form, createFields);
+            hideAlert(formAlert);
         }, 0);
     });
 
-    Object.keys(fields).forEach(function (name) {
-        var field = fields[name];
-        if (!field) {
-            return;
-        }
-        var eventName = name === "kurir_id" ? "change" : "input";
-        field.addEventListener(eventName, function () {
-            field.classList.remove("is-invalid");
-            var errorEl = form.querySelector('[data-error-for="' + name + '"]');
-            if (errorEl) {
-                errorEl.textContent = "";
+    function bindFieldEvents(targetForm, fieldsMap, alertElement) {
+        Object.keys(fieldsMap).forEach(function (name) {
+            var field = fieldsMap[name];
+            if (!field) {
+                return;
             }
-            hideAlert(formAlert);
+            var eventName = name === "kurir_id" ? "change" : "input";
+            field.addEventListener(eventName, function () {
+                field.classList.remove("is-invalid");
+                var errorEl = targetForm.querySelector('[data-error-for="' + name + '"]');
+                if (errorEl) {
+                    errorEl.textContent = "";
+                }
+                hideAlert(alertElement);
+            });
         });
-    });
+    }
+
+    bindFieldEvents(form, createFields, formAlert);
+    bindFieldEvents(editForm, editFields, editFormAlert);
+
+    if (editModalEl) {
+        editModalEl.addEventListener("hidden.bs.modal", function () {
+            editingId = null;
+            clearFormErrors(editForm, editFields);
+            hideAlert(editFormAlert);
+        });
+    }
 
     loadKurirOptions();
     loadDataMentah();

@@ -81,6 +81,38 @@ final class DataMentah
         return $created;
     }
 
+    public function update(int $id, array $data): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE data_mentah
+             SET kurir_id = :kurir_id,
+                 c1 = :c1, c2 = :c2, c3 = :c3, c4 = :c4, c5 = :c5, c6 = :c6, c7 = :c7
+             WHERE id = :id'
+        );
+
+        $statement->execute([
+            ':kurir_id' => $data['kurir_id'],
+            ':c1' => $data['c1'],
+            ':c2' => $data['c2'],
+            ':c3' => $data['c3'],
+            ':c4' => $data['c4'],
+            ':c5' => $data['c5'],
+            ':c6' => $data['c6'],
+            ':c7' => $data['c7'],
+            ':id' => $id,
+        ]);
+
+        return $this->findById($id);
+    }
+
+    public function delete(int $id): bool
+    {
+        $statement = $this->pdo->prepare('DELETE FROM data_mentah WHERE id = :id');
+        $statement->execute([':id' => $id]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function count(): int
     {
         $statement = $this->pdo->query('SELECT COUNT(*) AS total FROM data_mentah');

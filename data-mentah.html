@@ -67,11 +67,11 @@
                             </a>
 </span>                        </li>
 
-                        <li class="sidebar-item has-sub active">
+                        <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
                                 <i class="bi bi-database-fill"></i>
                                 <span>Data Master</span>
-</span>                            </a>
+                            </a>
 
                             <ul class="submenu ">
                                 <li class="submenu-item ">
@@ -81,12 +81,15 @@
                                 <li class="submenu-item ">
                                     <a href="kurir.html" class="submenu-link">Data Kurir</a>
                                 </li>
-
-                                <li class="submenu-item active">
-                                    <a href="data-mentah.html" class="submenu-link">Data Mentah</a>
-                                </li>
                             </ul>
                         </li>
+
+                        <li class="sidebar-item active">
+                            <a href="data-mentah.html" class='sidebar-link'>
+                                <i class="bi bi-table"></i>
+                                <span>Data Mentah</span>
+                            </a>
+                        </li</span>>
                     </ul>
                 </div>
             </div>
@@ -277,6 +280,7 @@
                                                         <small class="d-block fw-normal text-muted">(Retur)</small>
                                                     </th>
                                                     <th style="min-width: 130px;">Waktu Input</th>
+                                                    <th class="text-end" style="min-width: 170px;">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="data-mentah-table-body"></tbody>
@@ -305,6 +309,103 @@
                     </div>
                 </div>
             </footer>
+        </div>
+    </div>
+
+    <div class="modal fade" id="edit-data-mentah-modal" tabindex="-1" aria-labelledby="edit-data-mentah-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="edit-data-mentah-form" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id</form>="edit-data-mentah-modal-title">Edit Data Mentah</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="edit-data-mentah-form-alert" class="alert alert-danger d-none" role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label for="edit-field-kurir" class="form-label">
+                                    Kurir <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="edit-field-kurir" required>
+                                    <option value="">Pilih Kurir</option>
+                                </select>
+                                <div class="invalid-feedback" data-error-for="kurir_id"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c1" class="form-label">
+                                    C1 (Absensi) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c1"
+                                    data-field="c1" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c1"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c2" class="form-label">
+                                    C2 (TTD Jam 12.00) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c2"
+                                    data-field="c2" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c2"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c3" class="form-label">
+                                    C3 (Suskes) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c3"
+                                    data-field="c3" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c3"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c4" class="form-label">
+                                    C4 (Pickup) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c4"
+                                    data-field="c4" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c4"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c5" class="form-label">
+                                    C5 (Pelatihan) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c5"
+                                    data-field="c5" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c5"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c6" class="form-label">
+                                    C6 (QR) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c6"
+                                    data-field="c6" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c6"></div>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <label for="edit-field-c7" class="form-label">
+                                    C7 (Retur) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" min="0" class="form-control" id="edit-field-c7"
+                                    data-field="c7" placeholder="0" required>
+                                <div class="invalid-feedback" data-error-for="c7"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="btn-update-data-mentah">
+                            <i class="bi bi-save"></i> Perbarui Data
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
