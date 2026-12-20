@@ -1,0 +1,159 @@
+- generic [active] [ref=e1]:
+  - text: Kriteria - SPK Pemilihan Kurir Bintang 5 ARAS
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e5]:
+        - link [ref=e7] [cursor=pointer]:
+          - /url: /index.html
+          - img "Logo" [ref=e8]
+        - checkbox [ref=e18] [cursor=pointer]
+        - text: 
+      - list [ref=e21]:
+        - listitem [ref=e22]: Menu
+        - listitem [ref=e23]:
+          - link " Dashboard" [ref=e24] [cursor=pointer]:
+            - /url: /index.html
+            - generic [ref=e25]: 
+            - generic [ref=e26]: Dashboard
+        - listitem [ref=e27]:
+          - link " Data Kriteria" [ref=e28] [cursor=pointer]:
+            - /url: ""
+            - generic [ref=e29]: 
+            - generic [ref=e30]: Data Kriteria
+    - generic [ref=e31]:
+      - banner: 
+      - generic [ref=e34]:
+        - generic [ref=e35]:
+          - heading "Data Krit" [level=3] [ref=e36]
+          - text: eria
+          - paragraph [ref=e37]: Kelola kriteria penilaian pemilihan kurir bintang 5 menggunakan metode ARAS.
+        - navigation "breadcrumb" [ref=e39]:
+          - list [ref=e40]:
+            - listitem [ref=e41]:
+              - link "Dashboard" [ref=e42] [cursor=pointer]:
+                - /url: /index.html
+            - listitem [ref=e43]: / Data Kriteria
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - heading "Kriteria Penilaian ARAS" [level=4] [ref=e51]
+            - paragraph [ref=e52]: Kode kriteria, jenis (Benefit/Cost), dan bobot wajib berjumlah 100%.
+          - button " Tambah Kriteria" [ref=e53] [cursor=pointer]:
+            - generic [ref=e54]: 
+            - text: Tambah Kriteria
+        - generic [ref=e55]:
+          - generic [ref=e56]:
+            - generic [ref=e57]: 7 kriteria
+            - generic [ref=e58]: Total 100% — Valid
+          - generic [ref=e59]:
+            - text: eria
+            - table [ref=e60]:
+              - rowgroup [ref=e61]:
+                - row [ref=e62]:
+                  - columnheader "Kode Kriteria" [ref=e63]
+                  - columnheader "Nama Krit" [ref=e64]
+                  - columnheader "Jenis Kriteria" [ref=e65]
+                  - columnheader "Bobot" [ref=e66]
+                  - columnheader "Aksi" [ref=e67]
+              - rowgroup [ref=e68]:
+                - row [ref=e69]:
+                  - cell "C1" [ref=e70]
+                  - cell "Ketepatan Waktu Pengiriman" [ref=e71]
+                  - cell "Benefit" [ref=e72]
+                  - cell "20%" [ref=e74]
+                  - cell [ref=e75]:
+                    - button " Edit" [ref=e76] [cursor=pointer]:
+                      - generic [ref=e77]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e78] [cursor=pointer]:
+                      - generic [ref=e79]: 
+                      - text: Hapus
+                - row [ref=e80]:
+                  - cell "C2" [ref=e81]
+                  - cell "Kecepatan Pengiriman" [ref=e82]
+                  - cell "Benefit" [ref=e83]
+                  - cell "20%" [ref=e85]
+                  - cell [ref=e86]:
+                    - button " Edit" [ref=e87] [cursor=pointer]:
+                      - generic [ref=e88]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e89] [cursor=pointer]:
+                      - generic [ref=e90]: 
+                      - text: Hapus
+                - row [ref=e91]:
+                  - cell "C3" [ref=e92]
+                  - cell "Kualitas Layanan" [ref=e93]
+                  - cell "Benefit" [ref=e94]
+                  - cell "20%" [ref=e96]
+                  - cell [ref=e97]:
+                    - button " Edit" [ref=e98] [cursor=pointer]:
+                      - generic [ref=e99]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e100] [cursor=pointer]:
+                      - generic [ref=e101]: 
+                      - text: Hapus
+                - row [ref=e102]:
+                  - cell "C4" [ref=e103]
+                  - cell "Jumlah Pengiriman" [ref=e104]
+                  - cell "Benefit" [ref=e105]
+                  - cell "15%" [ref=e107]
+                  - cell [ref=e108]:
+                    - button " Edit" [ref=e109] [cursor=pointer]:
+                      - generic [ref=e110]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e111] [cursor=pointer]:
+                      - generic [ref=e112]: 
+                      - text: Hapus
+                - row [ref=e113]:
+                  - cell "C5" [ref=e114]
+                  - cell "Rating Pelanggan" [ref=e115]
+                  - cell "Benefit" [ref=e116]
+                  - cell "5%" [ref=e118]
+                  - cell [ref=e119]:
+                    - button " Edit" [ref=e120] [cursor=pointer]:
+                      - generic [ref=e121]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e122] [cursor=pointer]:
+                      - generic [ref=e123]: 
+                      - text: Hapus
+                - row [ref=e124]:
+                  - cell "C6" [ref=e125]
+                  - cell "Kepatuhan SOP" [ref=e126]
+                  - cell "Benefit" [ref=e127]
+                  - cell "10%" [ref=e129]
+                  - cell [ref=e130]:
+                    - button " Edit" [ref=e131] [cursor=pointer]:
+                      - generic [ref=e132]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e133] [cursor=pointer]:
+                      - generic [ref=e134]: 
+                      - text: Hapus
+                - row [ref=e135]:
+                  - cell "C7" [ref=e136]
+                  - cell "Biaya Pengiriman" [ref=e137]
+                  - cell "Cost" [ref=e138]
+                  - cell "10%" [ref=e140]
+                  - cell [ref=e141]:
+                    - button " Edit" [ref=e142] [cursor=pointer]:
+                      - generic [ref=e143]: 
+                      - text: Edit
+                    - button " Hapus" [ref=e144] [cursor=pointer]:
+                      - generic [ref=e145]: 
+                      - text: Hapus
+              - rowgroup [ref=e146]:
+                - row [ref=e147]:
+                  - columnheader "Total" [ref=e148]
+                  - columnheader "100%" [ref=e149]
+                  - columnheader [ref=e150]
+          - text: 
+      - contentinfo [ref=e151]:
+        - generic [ref=e152]:
+          - generic [ref=e153]:
+            - paragraph [ref=e154]: 2023 © Mazer
+            - paragraph
+          - paragraph [ref=e156]:
+            - text: Crafted with
+            - generic [ref=e157]: 
+            - text: by
+            - link "Saugi" [ref=e159] [cursor=pointer]:
+              - /url: https://saugi.me/
