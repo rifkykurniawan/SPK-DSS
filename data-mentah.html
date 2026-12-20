@@ -65,7 +65,7 @@
                                 <i class="bi bi-grid-fill"></i>
                                 <span>Dashboard</span>
                             </a>
-</span>                        </li>
+                        </li>
 
                         <li class="sidebar-item has-sub">
                             <a href="#" class='sidebar-link'>
@@ -89,7 +89,7 @@
                                 <i class="bi bi-table"></i>
                                 <span>Data Mentah</span>
                             </a>
-                        </li</span>>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -290,6 +290,44 @@
                                     <div id="data-mentah-empty-state" class="text-center text-muted py-4 d-none">
                                         <i class="bi bi-table fs-1 d-block mb-2"></i>
                                         Belum ada data mentah. Isi form di atas untuk menambahkan data.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="card-title mb-1">Matriks Keputusan (Konversi Skor)</h4>
+                                    <p class="text-muted mb-0 small">
+                                        Konversi skor C1–C6 menggunakan formula IF (threshold 5/4/3/2/1). C7 (Retur) menggunakan nilai asli.
+                                    </p>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered align-middle mb-0" id="decision-matrix-table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style</tr>="min-width: 80px;">Kode</th>
+                                                    <th style="min-width: 150px;">Nama</th>
+                                                    <th class="text-center">C1</th>
+                                                    <th class="text-center">C2</th>
+                                                    <th class="text-center">C3</th>
+                                                    <th class="text-center">C4</th>
+                                                    <th class="text-center">C5</th>
+                                                    <th class="text-center">C6</th>
+                                                    <th class="text-center">C7</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="decision-matrix-body"></tbody>
+                                        </table>
+                                    </div>
+
+                                    <div id="decision-matrix-empty" class="text-center text-muted py-4 d-none">
+                                        <i class="bi bi-calculator fs-1 d-block mb-2"></i>
+                                        Belum ada data mentah untuk dihitung matriks keputusan.
                                     </div>
                                 </div>
                             </div>

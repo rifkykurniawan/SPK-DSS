@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var tableBody = document.getElementById("data-mentah-table-body");
     var emptyState = document.getElementById("data-mentah-empty-state");
     var countBadge = document.getElementById("data-mentah-count-badge");
+    var matrixBody = document.getElementById("decision-matrix-body");
+    var matrixEmpty = document.getElementById("decision-matrix-empty");
 
     var editModalEl = document.getElementById("edit-data-mentah-modal");
     var editForm = document.getElementById("edit-data-mentah-form");
@@ -23,6 +25,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var valueFields = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"];
     var percentFields = ["c1", "c2", "c6"];
+    var scoreFields = ["c1", "c2", "c3", "c4", "c5", "c6"];
+    var conversionRules = {
+        c1: [95, 90, 85, 80],
+        c2: [95, 90, 85, 80],
+        c3: [120, 95, 80, 60],
+        c4: [60, 55, 50, 45],
+        c5: [10, 9, 8, 7],
+        c6: [20, 15, 10, 5]
+    };
     var fieldLabels = {
         c1: "C1 (Absensi)",
         c2: "C2 (TTD Jam 12.00)",
@@ -65,6 +76,31 @@ document.addEventListener("DOMContentLoaded", function () {
             return "0";
         }
         return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100);
+    }
+
+    function convertScore(field, value) {
+        var thresholds = conversionRules[field];
+        var number = Number(value);
+
+        if (!thresholds) {
+            return Number.isFinite(number) ? number : 0;
+        }
+        if (!Number.isFinite(number)) {
+            return 1;
+        }
+        if (number >= thresholds[0]) {
+            return 5;
+        }
+        if (number >= thresholds[1]) {
+            return 4;
+        }
+        if (number >= thresholds[2]) {
+            return 3;
+        }
+        if (number >= thresholds[3]) {
+            return 2;
+        }
+        return 1;
     }
 
     function formatDateTime(value) {
@@ -241,6 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (dataList.length === 0) {
             tableBody.innerHTML = "";
             emptyState.classList.remove("d-none");
+            renderMatrix();
             return;
         }
 
@@ -285,6 +322,100 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
             })
             .join("");
+
+        renderMatrix();
+    }
+
+    function renderMatrix() {
+        if (!matrixBody) {
+            return;
+        }
+
+        if (dataList.length === 0) {
+            matrixBody.innerHTML = "";
+            if (matrixEmpty) {
+                matrixEmpty.classList.remove("d-none");
+            }
+            return;
+        }
+
+        if (matrixEmpty) {
+            matrixEmpty.classList.add("d-none");
+        }
+
+        var sortedRows = dataList.slice().sort(function (a, b) {
+            var byKode = String(a.kode_kurir).localeCompare(String(b.kode_kurir), undefined, {
+                numeric: true,
+                sensitivity: "base"
+            });
+            if (byKode !== 0) {
+                return byKode;
+            }
+            return Number(a.id) - Number(b.id);
+        });
+
+        var c7Values = sortedRows.map(function (item) {
+            return Number(item.c7) || 0;
+        });
+        var optimalC7 = c7Values.length > 0 ? Math.min.apply(null, c7Values) : 0;
+
+        var optimalCells = scoreFields
+            .map(function () {
+                return '<td class="text-center fw-bold">5</td>';
+            })
+            .join("");
+
+        var rowsHtml =
+            '<tr class="table-light fw-bold">' +
+            "<td>A0</td>" +
+            "<td>Nilai Optimal</td>" +
+            optimalCells +
+            '<td class="text-center">' +
+            escapeHtml(formatNumber(optimalC7)) +
+            "</td>" +
+            "</tr>";
+
+        sortedRows.forEach(function (item) {
+            var scoreCells = scoreFields
+                .map(function (field) {
+                    return '<td class="text-center">' + convertScore(field, item[field]) + "</td>";
+                })
+                .join("");
+
+            rowsHtml +=
+                "<tr>" +
+                '<td class="fw-bold">' +
+                escapeHtml(item.kode_kurir) +
+                "</td>" +
+                "<td>" +
+                escapeHtml(item.nama_kurir) +
+                "</td>" +
+                scoreCells +
+                '<td class="text-center">' +
+                escapeHtml(formatNumber(item.c7)) +
+                "</td>" +
+                "</tr>";
+        });
+
+        var sumCells = scoreFields
+            .map(function (field) {
+                var sum = 5;
+                sortedRows.forEach(function (item) {
+                    sum += convertScore(field, item[field]);
+                });
+                return '<td class="text-center fw-bold">' + sum + "</td>";
+            })
+            .join("");
+
+        rowsHtml +=
+            "<tr>" +
+            "<td></td>" +
+            '<td class="fw-bold">Jumlah Kolom (Benefit)</td>' +
+            sumCells +
+            '<td class="text-center">-</td>' +
+            "</tr>";
+
+        matrixBody.innerHTML = rowsHtml;
     }
 
     function renderLoading() {
