@@ -184,6 +184,31 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <h4 class="mb-1">Peringkat Kurir</h4>
+                                    <p class="text-muted mb-0 small">
+                                        Hasil akhir metode ARAS berdasarkan Utilitas Ki tertinggi.
+                                    </p>
+                                </div>
+                                <a href="data-mentah.html" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-table"></i> Lihat Data Mentah
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <div id="dashboard-ranking-list" class="d-flex flex-column gap-2"></div>
+                                <div id="dashboard-ranking-empty" class="text-center text-muted py-4 d-none">
+                                    <i class="bi bi-trophy fs-1 d-block mb-2"></i>
+                                    Belum ada data untuk menampilkan peringkat.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <h4 class="mb-0">Distribusi Bobot Kriteria</h4>
                                 <a href="criteria.html" class="btn btn-sm btn-primary">
                                     <i class="bi bi-pencil-square"></i> Kelola Kriteria
